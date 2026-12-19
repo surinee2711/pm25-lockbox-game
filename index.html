@@ -14,6 +14,7 @@
       --accent-soft: #ccfbf1;
       --warn: #b45309;
       --warn-soft: #fef3c7;
+      --danger: #dc2626;
       --border: #e5e7eb;
     }
     * { box-sizing: border-box; }
@@ -177,8 +178,33 @@
       align-items: center;
       gap: 12px;
       flex-wrap: wrap;
-      margin-bottom: 12px;
+      margin-bottom: 8px;
       font-weight: 700;
+    }
+    .timer-track {
+      width: 100%;
+      height: 12px;
+      border-radius: 999px;
+      background: #e5e7eb;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+    .timer-bar {
+      height: 100%;
+      width: 100%;
+      background: #0f766e;
+      transition: width 0.4s linear, background-color 0.3s ease;
+    }
+    .timer-bar.warn {
+      background: #f59e0b;
+    }
+    .timer-bar.danger {
+      background: #dc2626;
+      animation: pulseUrgent 0.7s infinite alternate;
+    }
+    @keyframes pulseUrgent {
+      from { opacity: 1; }
+      to { opacity: 0.45; }
     }
     .hidden { display: none !important; }
     .modal-backdrop {
@@ -225,14 +251,8 @@
       margin-bottom: 12px;
       background: #f8fafc;
     }
-    .review-card h4 {
-      margin: 0 0 6px;
-    }
-    .review-card ul {
-      margin: 6px 0 0;
-      padding-left: 20px;
-      font-size: 14px;
-    }
+    .review-card h4 { margin: 0 0 6px; }
+    .review-card ul { margin: 6px 0 0; padding-left: 20px; font-size: 14px; }
     .ok-text { color: #0f766e; font-weight: 700; }
     .bad-text { color: #b91c1c; font-weight: 700; }
   </style>
@@ -253,7 +273,6 @@
       </div>
 
       <div class="body">
-        <!-- หน้าแรก -->
         <section id="introScreen">
           <h1>ถอดรหัสป้องกันฝุ่น PM 2.5</h1>
           <p class="subtitle">เกมสถานการณ์จำลองเพื่อบูรณาการทักษะความรอบรู้ด้านสุขภาพในการป้องกันฝุ่นละออง PM 2.5 สำหรับผู้ดูแลเด็กก่อนวัยเรียน</p>
@@ -278,11 +297,13 @@
           <div id="introMsg" class="status"></div>
         </section>
 
-        <!-- หน้าเล่น -->
         <section id="gameScreen" class="hidden">
           <div class="meta">
             <span id="sceneCounter">ฉากที่ 1 / 4</span>
             <span id="timerText">เวลา 60 วินาที</span>
+          </div>
+          <div class="timer-track">
+            <div id="timerBar" class="timer-bar"></div>
           </div>
           <div id="skillTag" class="skill-tag"></div>
           <h2 id="sceneTitle" style="margin:0 0 8px;"></h2>
@@ -293,7 +314,6 @@
           </div>
         </section>
 
-        <!-- หน้าสรุป / ไขกล่องล็อก / เฉลย -->
         <section id="resultScreen" class="hidden">
           <h2 style="margin-top:0; text-align:center;">ทำภารกิจครบทั้ง 4 ฉากแล้ว</h2>
           <p id="summaryText" style="text-align:center;"></p>
@@ -338,7 +358,6 @@
     </div>
   </div>
 
-  <!-- โมดอลโหมดผู้วิจัย -->
   <div id="researcherModal" class="modal-backdrop hidden">
     <div class="modal">
       <div id="pinStep">
@@ -476,9 +495,7 @@
     function setSceneImage(src) {
       const img = $("sceneImg");
       img.src = src;
-      img.onerror = () => {
-        img.src = "./1.jpeg";
-      };
+      img.onerror = () => { img.src = "./1.jpeg"; };
     }
 
     function playBeep(freq = 660) {
@@ -496,6 +513,20 @@
       } catch (_) {}
     }
 
+    function updateTimerVisual() {
+      const sec = Math.max(0, state.remainingSec);
+      const pct = (sec / TIME_LIMIT_SEC) * 100;
+      $("timerText").textContent = `เวลา ${sec} วินาที`;
+      const bar = $("timerBar");
+      bar.style.width = `${pct}%`;
+      bar.classList.remove("warn", "danger");
+      if (sec <= 15) {
+        bar.classList.add("danger");
+      } else if (sec <= 30) {
+        bar.classList.add("warn");
+      }
+    }
+
     function stopTimer() {
       if (state.timerId) {
         clearInterval(state.timerId);
@@ -506,10 +537,13 @@
     function startTimer() {
       stopTimer();
       state.remainingSec = TIME_LIMIT_SEC;
-      $("timerText").textContent = `เวลา ${state.remainingSec} วินาที`;
+      updateTimerVisual();
       state.timerId = setInterval(() => {
         state.remainingSec -= 1;
-        $("timerText").textContent = `เวลา ${Math.max(0, state.remainingSec)} วินาที`;
+        updateTimerVisual();
+        if (state.remainingSec <= 15 && state.remainingSec > 0) {
+          playBeep(880);
+        }
         if (state.remainingSec <= 0) {
           stopTimer();
           handleNextScene(true);
@@ -570,8 +604,7 @@
       const list = $("reviewList");
       list.innerHTML = "";
       SCENES.forEach((sc, i) => {
-        const userAns = state.answers[i];
-        const isCorrect = userAns === sc.correctIndex;
+        const isCorrect = state.answers[i] === sc.correctIndex;
         const card = document.createElement("div");
         card.className = "review-card";
         card.innerHTML = `
@@ -693,4 +726,46 @@
     }
 
     $("openResearcherBtn").addEventListener("click", openResearcherModal);
-    $("closeModalBtn").addEventListener("click", closeResearcherModal
+    $("closeModalBtn").addEventListener("click", closeResearcherModal);
+    $("closePanelBtn").addEventListener("click", closeResearcherModal);
+
+    $("verifyPinBtn").addEventListener("click", () => {
+      if ($("pinInput").value.trim() === RESEARCHER_PIN) {
+        $("gasUrlInput").value = localStorage.getItem(STORAGE_GAS_KEY) || "";
+        $("pinStep").classList.add("hidden");
+        $("panelStep").classList.remove("hidden");
+      } else {
+        $("pinMsg").textContent = "PIN ไม่ถูกต้อง";
+      }
+    });
+
+    $("saveConfigBtn").addEventListener("click", () => {
+      const url = $("gasUrlInput").value.trim();
+      localStorage.setItem(STORAGE_GAS_KEY, url);
+      setSceneImage($("scenePreviewSelect").value);
+      $("panelMsg").textContent = "บันทึกการตั้งค่าเรียบร้อยแล้ว";
+    });
+
+    $("scenePreviewSelect").addEventListener("change", (e) => {
+      setSceneImage(e.target.value);
+    });
+
+    $("exportCsvBtn").addEventListener("click", () => {
+      const logs = JSON.parse(localStorage.getItem(STORAGE_LOGS_KEY) || "[]");
+      if (!logs.length) {
+        $("panelMsg").textContent = "ยังไม่มีข้อมูลในเครื่องสำหรับส่งออก";
+        return;
+      }
+      const rows = [
+        ["timestamp", "participant_code", "total_score", "total_time_sec", "answers"].join(","),
+        ...logs.map((r) => [r.timestamp, r.participant_code, r.total_score, r.total_time_sec, `"${(r.answers || []).join("-")}"`].join(","))
+      ];
+      const blob = new Blob([rows.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "pm25_lockbox_results.csv";
+      a.click();
+    });
+  </script>
+</body>
+</html>
