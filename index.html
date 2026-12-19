@@ -121,12 +121,23 @@
     }
     .badge {
       display: inline-block;
-      padding: 1px 8px;
-      border-radius: 8px;
+      padding: 2px 10px;
+      border-radius: 999px;
       background: #e0f2fe;
       color: #0369a1;
       font-weight: 700;
       font-size: 13px;
+    }
+    .skill-tag {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #f0fdfa;
+      color: #0f766e;
+      border: 1px solid #99f6e4;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 10px;
     }
     label {
       display: block;
@@ -153,10 +164,12 @@
       padding: 14px 16px;
       background: #f8fafc;
       border: 1px solid #cbd5e1;
+      font-weight: 500;
     }
     .choice.selected {
       background: var(--accent-soft);
       border-color: var(--accent);
+      font-weight: 600;
     }
     .meta {
       display: flex;
@@ -205,6 +218,23 @@
       font-weight: 700;
       margin-bottom: 0;
     }
+    .review-card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      background: #f8fafc;
+    }
+    .review-card h4 {
+      margin: 0 0 6px;
+    }
+    .review-card ul {
+      margin: 6px 0 0;
+      padding-left: 20px;
+      font-size: 14px;
+    }
+    .ok-text { color: #0f766e; font-weight: 700; }
+    .bad-text { color: #b91c1c; font-weight: 700; }
   </style>
 </head>
 <body>
@@ -231,19 +261,19 @@
           <div class="rules">
             <strong>กติกาการเข้าร่วมกิจกรรม</strong>
             <ol>
-              <li>มีสถานการณ์จำลอง <strong>4 ฉาก</strong> จับเวลาฉากละ <strong>120 วินาที (2 นาที)</strong></li>
+              <li>มีสถานการณ์จำลอง <strong>4 ฉาก</strong> จับเวลาฉากละ <strong>60 วินาที (1 นาที)</strong></li>
               <li>คำตอบที่ถูกต้องจะแปลงเป็นตัวเลขรหัส 1 หลัก:
                 <span class="badge">ก = 1</span>
                 <span class="badge">ข = 2</span>
                 <span class="badge">ค = 3</span>
                 <span class="badge">ง = 4</span>
               </li>
-              <li>ระบบจะ<strong>ยังไม่เฉลยระหว่างทาง</strong> เพื่อให้นำรหัสไปไขกล่องล็อก 4 หลักตอนท้าย</li>
+              <li>ระบบจะ<strong>ยังไม่เฉลยระหว่างทาง</strong> เพื่อให้นำรหัสไปไขกล่องล็อก 4 หลักตอนท้าย และแสดงเฉลยพร้อมเหตุผลเมื่อจบภารกิจ</li>
             </ol>
           </div>
 
           <label for="participantInput">รหัสผู้เข้าร่วม *</label>
-          <input id="participantInput" type="text" placeholder="เช่น P01, 001 หรือรหัสกลุ่มตัวอย่างที่ผู้วิจัยกำหนด" />
+          <input id="participantInput" type="text" placeholder="เช่น 01, P01 หรือรหัสกลุ่มตัวอย่างที่ผู้วิจัยกำหนด" />
           <button id="startBtn" class="primary" type="button">เริ่มภารกิจ</button>
           <div id="introMsg" class="status"></div>
         </section>
@@ -252,8 +282,9 @@
         <section id="gameScreen" class="hidden">
           <div class="meta">
             <span id="sceneCounter">ฉากที่ 1 / 4</span>
-            <span id="timerText">เวลา 120 วินาที</span>
+            <span id="timerText">เวลา 60 วินาที</span>
           </div>
+          <div id="skillTag" class="skill-tag"></div>
           <h2 id="sceneTitle" style="margin:0 0 8px;"></h2>
           <p id="sceneDesc" style="margin:0 0 12px;"></p>
           <div id="choicesBox" class="choices"></div>
@@ -262,7 +293,7 @@
           </div>
         </section>
 
-        <!-- หน้าสรุป / ไขกล่องล็อก -->
+        <!-- หน้าสรุป / ไขกล่องล็อก / เฉลย -->
         <section id="resultScreen" class="hidden">
           <h2 style="margin-top:0; text-align:center;">ทำภารกิจครบทั้ง 4 ฉากแล้ว</h2>
           <p id="summaryText" style="text-align:center;"></p>
@@ -279,11 +310,29 @@
             <div id="unlockMsg" class="status"></div>
           </div>
 
-          <div class="actions" style="justify-content:center;">
+          <div class="actions" style="justify-content:center; margin-bottom:18px;">
             <button id="submitSheetBtn" class="primary" type="button">บันทึกผลส่งชีต</button>
+            <button id="toggleReviewBtn" type="button">ดูเฉลยและเหตุผล</button>
             <button id="restartBtn" type="button">เริ่มเล่นใหม่</button>
           </div>
-          <div id="submitMsg" class="status" style="text-align:center;"></div>
+          <div id="submitMsg" class="status" style="text-align:center; margin-bottom:14px;"></div>
+
+          <div id="reviewSection" class="hidden">
+            <h3 style="margin:0 0 10px;">เฉลยและเหตุผลประกอบทั้ง 4 ฉาก</h3>
+            <div id="reviewList"></div>
+
+            <div class="rules" style="margin-top:16px;">
+              <strong>สรุปหลักการคิดอย่างเป็นระบบ (แผนผังทางเลือกการตัดสินใจ 6 ขั้น)</strong>
+              <ol>
+                <li>ตรวจสอบข้อมูลคุณภาพอากาศจาก Air4Thai</li>
+                <li>ตรวจสอบค่าฝุ่น PM 2.5 เฉลี่ย 24 ชั่วโมงและแปลผลตามระดับสีที่กำหนดในคู่มือ</li>
+                <li>พิจารณาอาการของเด็ก</li>
+                <li>เลือกแนวทางปฏิบัติให้เหมาะสมกับระดับค่าฝุ่นและอาการของเด็ก</li>
+                <li>ปฏิบัติตามแนวทาง</li>
+                <li>ติดตามและประเมินผล</li>
+              </ol>
+            </div>
+          </div>
         </section>
       </div>
     </div>
@@ -329,56 +378,85 @@
   <script>
     const RESEARCHER_PIN = "1990";
     const LOCKBOX_CODE = "2341";
+    const TIME_LIMIT_SEC = 60;
     const STORAGE_GAS_KEY = "pm25_gas_url_v1";
     const STORAGE_LOGS_KEY = "pm25_logs_v1";
 
     const SCENES = [
       {
         img: "./2.jpeg",
-        title: "สถานการณ์ที่ 1: ค่า PM 2.5 เริ่มสูงตอนเช้า",
-        desc: "ก่อนพาเด็กเล็กออกจากบ้าน ค่า PM 2.5 อยู่ในระดับที่เริ่มมีผลต่อสุขภาพ ควรตัดสินใจอย่างไร",
+        title: "ฉากที่ 1: หมอกควันยามเช้า",
+        skill: "ทักษะที่เน้น: การเข้าถึงข้อมูลและการรู้เท่าทันสื่อ",
+        desc: "เช้าวันจันทร์ เดือนมีนาคม คุณกำลังเตรียมพาลูกวัย 4 ขวบไปศูนย์พัฒนาเด็กเล็ก มองออกนอกหน้าต่างและเห็นท้องฟ้ามีหมอกควันบาง ๆ ปกคลุม ลูกบอกว่า “แม่ วันนี้ฟ้าขาว ๆ” คุณจะทำอย่างไร?",
         correctIndex: 1,
         choices: [
-          "ก. พาเด็กออกไปวิ่งเล่นหน้าบ้านตามปกติ",
-          "ข. เลื่อนกิจกรรมกลางแจ้งและปิดประตูหน้าต่างให้มิดชิด",
-          "ค. เปิดพัดลมดูดอากาศดึงลมจากนอกบ้านเข้ามา",
-          "ง. ให้เด็กสวมผ้าเช็ดหน้าแทนหน้ากากแล้วออกนอกบ้าน"
+          "ก. ไม่สนใจ พาลูกไปตามปกติ เพราะหมอกควันช่วงนี้เป็นเรื่องปกติของเชียงใหม่",
+          "ข. เปิดแอปพลิเคชัน Air4Thai หรือเว็บไซต์ air4thai.pcd.go.th ตรวจสอบค่าฝุ่นละอองขนาดเล็กไม่เกิน 2.5 ไมครอน เฉลี่ย 24 ชั่วโมง ในพื้นที่ และแปลผลตามระดับสีในคู่มือ ก่อนตัดสินใจว่าจะพาลูกออกจากบ้านหรือไม่",
+          "ค. โทรถามเพื่อนบ้านว่าวันนี้อากาศข้างนอกเป็นอย่างไร แล้วปฏิบัติตามคำแนะนำ",
+          "ง. ให้ลูกสวมหน้ากากอนามัยแบบผ้าแล้วพาไปศูนย์ฯ ตามปกติ"
+        ],
+        explanations: [
+          "ก. เสี่ยง ไม่ได้ตรวจสอบข้อมูลก่อนตัดสินใจ อาจทำให้เด็กสัมผัสฝุ่นในระดับอันตราย",
+          "ข. ถูกต้อง ตรวจสอบข้อมูลคุณภาพอากาศจากแหล่งข้อมูลที่น่าเชื่อถือ เช่น Air4Thai ก่อนตัดสินใจ โดยใช้ค่าฝุ่นละอองขนาดเล็กไม่เกิน 2.5 ไมครอน เฉลี่ย 24 ชั่วโมง เทียบกับระดับสีในคู่มือ เพื่อเลือกแนวทางดูแลเด็กให้เหมาะสม",
+          "ค. ไม่เหมาะสม เพื่อนบ้านไม่ใช่แหล่งข้อมูลที่น่าเชื่อถือด้านคุณภาพอากาศ",
+          "ง. ไม่เพียงพอ หน้ากากผ้ามีประสิทธิภาพต่ำและไม่สามารถป้องกัน PM 2.5 ได้"
         ]
       },
       {
         img: "./3.jpeg",
-        title: "สถานการณ์ที่ 2: การเลือกอุปกรณ์กรองอากาศในห้องเด็ก",
-        desc: "ผู้ดูแลต้องการลดฝุ่นละอองขนาดเล็กในห้องนอนของเด็กก่อนวัยเรียน ควรเลือกแนวทางใด",
+        title: "ฉากที่ 2: ลูกมีอาการผิดปกติ",
+        skill: "ทักษะที่เน้น: การเข้าใจข้อมูลและการจัดการตนเอง",
+        desc: "ช่วงเดือนกุมภาพันธ์ คุณตรวจสอบค่าฝุ่น PM 2.5 เฉลี่ย 24 ชั่วโมง แล้วพบว่าอยู่ในระดับสีส้ม (37.6–75.0 ไมโครกรัมต่อลูกบาศก์เมตร) ลูกวัย 4 ขวบกลับจากศูนย์พัฒนาเด็กเล็ก มีอาการไอแห้ง ๆ น้ำมูกใส และขยี้ตาบ่อยครั้ง คุณจะจัดการอย่างไร?",
         correctIndex: 2,
         choices: [
-          "ก. จุดธูปหรือกำยานเพื่อดับกลิ่นอับ",
-          "ข. ฉีดสเปรย์ปรับอากาศให้ทั่วห้อง",
-          "ค. ใช้เครื่องฟอกอากาศแผ่นกรอง HEPA หรือชุดกรองที่ได้มาตรฐาน",
-          "ง. เปิดแอร์โดยไม่ล้างแผ่นกรองเลยตลอดปี"
+          "ก. รอดูอาการก่อน 2–3 วัน อาจเป็นหวัดธรรมดา ไม่จำเป็นต้องทำอะไร",
+          "ข. ซื้อยาแก้แพ้จากร้านขายยามาให้ลูกกินเอง โดยไม่ต้องพาไปพบแพทย์",
+          "ค. พาลูกเข้าไปอยู่ภายในบ้าน ปิดประตูและหน้าต่าง เปิดเครื่องฟอกอากาศ ล้างหน้า เช็ดตา และล้างจมูกให้เด็กเพื่อลดฝุ่นที่เกาะบริเวณใบหน้า สังเกตอาการอย่างใกล้ชิด และหากมีอาการผิดปกติหรืออาการรุนแรงขึ้น ควรพาเด็กไปพบแพทย์",
+          "ง. พาลูกไปห้องฉุกเฉินทันทีเพื่อขอเอกซเรย์ปอด"
+        ],
+        explanations: [
+          "ก. เสี่ยง ในช่วงฝุ่นสูง อาการอาจเป็นผลจาก PM 2.5 การรอนานอาจทำให้อาการรุนแรงขึ้น",
+          "ข. ไม่ปลอดภัย การให้ยาเด็กเล็กโดยไม่ปรึกษาแพทย์หรือเภสัชกร โดยไม่เคยมีประวัติการรักษาหรือรับยา อาจเกิดอันตราย",
+          "ค. ถูกต้อง จัดการสิ่งแวดล้อมเบื้องต้น ลดการสัมผัสฝุ่น ทำความสะอาดร่างกาย และมีแผนพบแพทย์หากอาการไม่ดีขึ้น",
+          "ง. ยังไม่มีความจำเป็น อาการยังไม่รุนแรงถึงขั้นฉุกเฉิน ควรจัดการเบื้องต้นและสังเกตอาการก่อน"
         ]
       },
       {
         img: "./4.jpeg",
-        title: "สถานการณ์ที่ 3: การดูแลเด็กหลังกลับจากพื้นที่ฝุ่นสูง",
-        desc: "หลังกลับถึงบ้านและพบว่าเด็กมีฝุ่นเกาะตามเสื้อผ้า ควรปฏิบัติอย่างไร",
+        title: "ฉากที่ 3: ข่าวลือในกลุ่มไลน์",
+        skill: "ทักษะที่เน้น: การรู้เท่าทันสื่อและการสื่อสาร",
+        desc: "คุณเปิดกลุ่มไลน์ผู้ปกครอง พบข้อความแชร์ต่อ ๆ กันว่า “วิตามินซีขนาดสูง 1,000 มิลลิกรัม ป้องกันผลกระทบจาก PM 2.5 ในเด็กได้ 100% ผลวิจัยจากประเทศอเมริกา” พร้อมแนบรูปผลิตภัณฑ์เสริมอาหารยี่ห้อหนึ่ง มีผู้ปกครองหลายคนกดไลค์และแชร์ต่อ คุณจะทำอย่างไร?",
         correctIndex: 3,
         choices: [
-          "ก. ให้เด็กลงไปนอนบนที่นอนทันที",
-          "ข. ปัดฝุ่นด้วยมือเปล่าในห้องนั่งเล่น",
-          "ค. รอจนถึงเช้าค่อยอาบน้ำ",
-          "ง. เปลี่ยนเสื้อผ้า ล้างหน้า ล้างมือ และอาบน้ำให้เด็กทันที"
+          "ก. เชื่อตามโพสต์ เพราะมีคนแชร์จำนวนมาก น่าจะเป็นความจริง แล้วซื้อวิตามินซีมาให้ลูกกิน",
+          "ข. แชร์ข้อมูลต่อให้เพื่อนคนอื่น เพราะเห็นว่าเป็นประโยชน์",
+          "ค. ไม่สนใจโพสต์นี้ เพราะข่าวในไลน์ไม่เคยจริง",
+          "ง. ตรวจสอบข้อมูลจากแหล่งที่น่าเชื่อถือ เช่น เว็บไซต์กรมอนามัย สถาบันวิจัย หรือสอบถามเจ้าหน้าที่สาธารณสุข ก่อนตัดสินใจ และแจ้งข้อมูลที่ถูกต้องกลับในกลุ่ม"
+        ],
+        explanations: [
+          "ก. อันตราย จำนวนผู้แชร์ไม่ได้หมายความว่าข้อมูลถูกต้อง และวิตามินซีขนาดสูงในเด็กเล็กอาจเป็นอันตราย",
+          "ข. ไม่เหมาะสม การแชร์ข้อมูลที่ยังไม่ได้ตรวจสอบอาจทำให้ข้อมูลเท็จแพร่กระจาย",
+          "ค. ไม่ครบถ้วน แม้การระมัดระวังจะเป็นสิ่งที่ดี แต่ควรตรวจสอบข้อมูล",
+          "ง. ถูกต้อง ตรวจสอบจากแหล่งข้อมูลที่เชื่อถือได้ และสื่อสารข้อมูลที่ถูกต้องกลับสู่กลุ่ม"
         ]
       },
       {
         img: "./5.jpeg",
-        title: "สถานการณ์ที่ 4: การสังเกตอาการผิดปกติของเด็ก",
-        desc: "ระหว่างวันฝุ่นหนาแน่น เด็กเริ่มไอถี่หรือหายใจลำบาก ควรทำอย่างไร",
+        title: "ฉากที่ 4: วิกฤตฝุ่นหนัก 3 วัน",
+        skill: "ทักษะที่เน้น: การตัดสินใจและการจัดการตนเอง",
+        desc: "ค่า PM 2.5 พุ่งสูงถึง 150 ไมโครกรัมต่อลูกบาศก์เมตร ซึ่งอยู่ในระดับสีแดง ติดต่อกัน 3 วัน ศูนย์พัฒนาเด็กเล็กประกาศหยุดเรียน ลูกวัย 5 ขวบเริ่มงอแงและร้องไห้อยากออกไปเล่นข้างนอก ขณะที่คุณต้องทำงานบ้านไปด้วย จะจัดการอย่างไร?",
         correctIndex: 0,
         choices: [
-          "ก. พาเข้าที่ปลอดภัย ประเมินอาการ และรีบพบแพทย์หากมีอาการเตือน",
-          "ข. ให้ดื่มน้ำเย็นจัดแล้วรออาการหายเอง",
-          "ค. ให้ยาพ่นหรือยาเก่าของคนอื่นโดยไม่ปรึกษา",
-          "ง. พาออกไปรับลมเย็นนอกบ้าน"
+          "ก. จัดกิจกรรมในบ้านให้ลูก เช่น วาดรูป เล่นแป้งโดว์ ปิดประตูหน้าต่าง เปิดเครื่องฟอกอากาศ ใช้ผ้าชุบน้ำเช็ดพื้นแทนการกวาด และตรวจสอบค่าฝุ่นเป็นระยะ",
+          "ข. ให้ลูกสวมหน้ากาก N95 สำหรับเด็ก แล้วออกไปเล่นข้างนอกได้ไม่เกิน 30 นาที",
+          "ค. เปิดหน้าต่างระบายอากาศ เพราะปิดบ้านมา 3 วัน อากาศในบ้านอาจอับชื้น",
+          "ง. พาลูกไปห้างสรรพสินค้าตลอดวัน เพราะมีระบบปรับอากาศที่กรองฝุ่นได้"
+        ],
+        explanations: [
+          "ก. ถูกต้อง จัดสภาพแวดล้อมในบ้านให้ปลอดภัย มีกิจกรรมทดแทน และติดตามสถานการณ์อย่างต่อเนื่อง",
+          "ข. เสี่ยง ในระดับสีแดง แม้สวม N95 ก็ไม่ควรออกนอกบ้าน เด็กเล็กอาจสวมหน้ากากได้ไม่แนบสนิทและทนต่อการสวมใส่ได้ไม่นาน",
+          "ค. อันตราย การเปิดหน้าต่างในช่วงฝุ่นสีแดงจะทำให้ PM 2.5 เข้ามาในบ้านและทำให้สถานการณ์แย่ลง",
+          "ง. ไม่เหมาะสม ต้องเดินทางผ่านอากาศภายนอกที่มีฝุ่นสูง ทำให้เด็กสัมผัสฝุ่นระหว่างทาง"
         ]
       }
     ];
@@ -387,7 +465,7 @@
       participantCode: "",
       sceneIdx: 0,
       answers: [],
-      remainingSec: 120,
+      remainingSec: TIME_LIMIT_SEC,
       timerId: null,
       soundOn: true,
       startTimeMs: 0
@@ -427,7 +505,7 @@
 
     function startTimer() {
       stopTimer();
-      state.remainingSec = 120;
+      state.remainingSec = TIME_LIMIT_SEC;
       $("timerText").textContent = `เวลา ${state.remainingSec} วินาที`;
       state.timerId = setInterval(() => {
         state.remainingSec -= 1;
@@ -443,6 +521,7 @@
       const sc = SCENES[state.sceneIdx];
       setSceneImage(sc.img);
       $("sceneCounter").textContent = `ฉากที่ ${state.sceneIdx + 1} / ${SCENES.length}`;
+      $("skillTag").textContent = sc.skill;
       $("sceneTitle").textContent = sc.title;
       $("sceneDesc").textContent = sc.desc;
 
@@ -461,7 +540,7 @@
         box.appendChild(btn);
       });
 
-      $("nextBtn").textContent = state.sceneIdx === SCENES.length - 1 ? "ส่งคำตอบและดูรหัสกล่องล็อก" : "ถัดไป";
+      $("nextBtn").textContent = state.sceneIdx === SCENES.length - 1 ? "ส่งคำตอบและไขกล่องล็อก" : "ถัดไป";
       startTimer();
     }
 
@@ -487,13 +566,31 @@
       return score;
     }
 
+    function renderReview() {
+      const list = $("reviewList");
+      list.innerHTML = "";
+      SCENES.forEach((sc, i) => {
+        const userAns = state.answers[i];
+        const isCorrect = userAns === sc.correctIndex;
+        const card = document.createElement("div");
+        card.className = "review-card";
+        card.innerHTML = `
+          <h4>${sc.title} — <span class="${isCorrect ? "ok-text" : "bad-text"}">${isCorrect ? "ตอบถูกต้อง" : "ยังไม่ถูกต้อง"}</span></h4>
+          <ul>${sc.explanations.map((ex) => `<li>${ex}</li>`).join("")}</ul>
+        `;
+        list.appendChild(card);
+      });
+    }
+
     function showResult() {
       setSceneImage("./6.jpeg");
       $("gameScreen").classList.add("hidden");
       $("resultScreen").classList.remove("hidden");
+      $("reviewSection").classList.add("hidden");
       const score = calcScore();
       const totalSec = Math.max(1, Math.round((Date.now() - state.startTimeMs) / 1000));
       $("summaryText").textContent = `ผู้เข้าร่วม ${state.participantCode} ตอบถูก ${score} / ${SCENES.length} ข้อ ใช้เวลา ${totalSec} วินาที`;
+      renderReview();
     }
 
     function saveLocalLog(payload) {
@@ -568,6 +665,10 @@
       }
     });
 
+    $("toggleReviewBtn").addEventListener("click", () => {
+      $("reviewSection").classList.toggle("hidden");
+    });
+
     $("submitSheetBtn").addEventListener("click", submitToSheet);
 
     $("restartBtn").addEventListener("click", () => {
@@ -592,46 +693,4 @@
     }
 
     $("openResearcherBtn").addEventListener("click", openResearcherModal);
-    $("closeModalBtn").addEventListener("click", closeResearcherModal);
-    $("closePanelBtn").addEventListener("click", closeResearcherModal);
-
-    $("verifyPinBtn").addEventListener("click", () => {
-      if ($("pinInput").value.trim() === RESEARCHER_PIN) {
-        $("gasUrlInput").value = localStorage.getItem(STORAGE_GAS_KEY) || "";
-        $("pinStep").classList.add("hidden");
-        $("panelStep").classList.remove("hidden");
-      } else {
-        $("pinMsg").textContent = "PIN ไม่ถูกต้อง";
-      }
-    });
-
-    $("saveConfigBtn").addEventListener("click", () => {
-      const url = $("gasUrlInput").value.trim();
-      localStorage.setItem(STORAGE_GAS_KEY, url);
-      setSceneImage($("scenePreviewSelect").value);
-      $("panelMsg").textContent = "บันทึกการตั้งค่าเรียบร้อยแล้ว";
-    });
-
-    $("scenePreviewSelect").addEventListener("change", (e) => {
-      setSceneImage(e.target.value);
-    });
-
-    $("exportCsvBtn").addEventListener("click", () => {
-      const logs = JSON.parse(localStorage.getItem(STORAGE_LOGS_KEY) || "[]");
-      if (!logs.length) {
-        $("panelMsg").textContent = "ยังไม่มีข้อมูลในเครื่องสำหรับส่งออก";
-        return;
-      }
-      const rows = [
-        ["timestamp", "participant_code", "total_score", "total_time_sec", "answers"].join(","),
-        ...logs.map((r) => [r.timestamp, r.participant_code, r.total_score, r.total_time_sec, `"${(r.answers || []).join("-")}"`].join(","))
-      ];
-      const blob = new Blob([rows.join("\n")], { type: "text/csv;charset=utf-8;" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "pm25_lockbox_results.csv";
-      a.click();
-    });
-  </script>
-</body>
-</html>
+    $("closeModalBtn").addEventListener("click", closeResearcherModal
