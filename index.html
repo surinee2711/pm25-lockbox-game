@@ -42,6 +42,69 @@
   </script>
 
   <style>
+    /* พื้นหลังเปลี่ยนตามข้อ (1-4) ไม่ซ้ำกัน */
+body[data-scene="1"] { background: linear-gradient(135deg, #fff7ed 0%, #ffedd5 55%, #fef3c7 100%); }
+body[data-scene="2"] { background: linear-gradient(135deg, #ecfeff 0%, #e0f2fe 55%, #dbeafe 100%); }
+body[data-scene="3"] { background: linear-gradient(135deg, #fef2f2 0%, #ffe4e6 55%, #ffedd5 100%); }
+body[data-scene="4"] { background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 55%, #e0f2fe 100%); }
+
+/* ตัวจับเวลา + ไอคอนนาฬิกาทราย */
+.timer-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  font-weight: 800;
+  font-size: 1.05rem;
+  background: #0f172a;
+  color: #ffffff;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.18);
+}
+.timer-badge.warn { background: #ea580c; }
+.timer-badge.danger { background: #dc2626; animation: pulseLock 0.7s infinite alternate; }
+.hourglass-spin { display: inline-block; animation: hourglassFlip 2.4s ease-in-out infinite; }
+
+/* ช่องใส่รหัสล็อก 4 หลักแบบสดใส ใหญ่ และตื่นเต้น */
+.lockbox-panel {
+  margin-top: 20px;
+  padding: 20px;
+  border-radius: 24px;
+  background: linear-gradient(135deg, #ff6b00 0%, #f59e0b 50%, #ef4444 100%);
+  color: #ffffff;
+  box-shadow: 0 14px 32px rgba(239, 68, 68, 0.28);
+  border: 3px solid #fde047;
+}
+.lockbox-inputs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(64px, 1fr));
+  gap: 12px;
+  margin: 14px 0;
+}
+.lockbox-inputs input {
+  height: 76px;
+  font-size: 2.2rem;
+  font-weight: 900;
+  text-align: center;
+  border-radius: 18px;
+  border: 3px solid #ffffff;
+  background: #fffbeb;
+  color: #9a3412;
+  outline: none;
+}
+.lockbox-inputs input:focus {
+  transform: scale(1.06);
+  box-shadow: 0 0 0 5px rgba(254, 240, 138, 0.75);
+}
+
+@keyframes hourglassFlip {
+  0%, 70% { transform: rotate(0deg); }
+  85%, 100% { transform: rotate(180deg); }
+}
+@keyframes pulseLock {
+  from { transform: scale(1); }
+  to { transform: scale(1.04); }
+}
     body {
       font-family: 'Noto Sans Thai', 'Sarabun', sans-serif;
       background: linear-gradient(135deg, #EBF6FC 0%, #FFFBF2 50%, #FFF0E5 100%);
@@ -556,7 +619,30 @@
     const CUSTOM_IMAGES_KEY = 'pm25_custom_images_v1';
     const EXPECTED_CODE = '2-3-4-1';
     const SCENE_DURATION_SEC = 120;
+const SCENE_BADGES = [
+  "ข้อ 1/4 · เช้าหน้าบ้าน: เตรียมตัวให้ไว",
+  "ข้อ 2/4 · ในห้องเด็ก: ตัดฝุ่นซ้ำให้ทัน",
+  "ข้อ 3/4 · ระหว่างเดินทาง: เลือกให้พอดีตัว",
+  "ข้อ 4/4 · ก่อนเข้านอน: ปิดวงจรฝุ่น"
+];
 
+function applySceneTheme(sceneIndex) {
+  const idx = Math.max(0, Math.min(3, sceneIndex));
+  document.body.dataset.scene = String(idx + 1);
+  const banner = document.getElementById("sceneThemeBanner");
+  if (banner) banner.textContent = SCENE_BADGES[idx];
+}
+
+function renderTimerBadge(secLeft) {
+  const el = document.getElementById("timerBadge");
+  if (!el) return;
+  const mins = String(Math.floor(secLeft / 60)).padStart(2, "0");
+  const secs = String(secLeft % 60).padStart(2, "0");
+  el.classList.remove("warn", "danger");
+  if (secLeft <= 10) el.classList.add("danger");
+  else if (secLeft <= 30) el.classList.add("warn");
+  el.innerHTML = `<span class="hourglass-spin">⏳</span><span>${mins}:${secs}</span>`;
+}
     const IMAGE_SLOTS = [
       { key: 'cover', label: 'หน้าแรก (ครอบครัวหน้าดอยไฟป่า)' },
       { key: 's1', label: 'ฉากที่ 1 (หมอกควันยามเช้า)' },
@@ -1064,7 +1150,7 @@
     const state = {
       submissionId: '',
       participantCode: '',
-      currentSceneIdx: 0,
+      currentSceneIdx: 0,applySceneTheme(currentSceneIndex);
       answers: ['', '', '', ''],
       collectedDigits: ['-', '-', '-', '-'],
       timesSec: [0, 0, 0, 0],
@@ -1318,7 +1404,7 @@
       });
 
       updateTimerUI();
-      state.timerInterval = setInterval(() => {
+      state.timerInterval = setInterval(() => { renderTimerBadge(remainingSec);
         state.remainingSec -= 1;
         updateTimerUI();
         if (state.remainingSec <= 15 && state.remainingSec > 0) SoundEngine.tick(state.remainingSec <= 5);
