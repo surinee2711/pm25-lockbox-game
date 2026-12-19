@@ -2,541 +2,636 @@
 <html lang="th">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>กิจกรรมถอดรหัสสถานการณ์จำลองการป้องกันฝุ่นละอองในเด็กก่อนวัยเรียน</title>
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Prompt (Headings) & Sarabun / Noto Sans Thai (Body) -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&family=Prompt:wght@500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet" />
-
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Noto Sans Thai', 'Sarabun', 'sans-serif'],
-            heading: ['Prompt', 'Noto Sans Thai', 'sans-serif'],
-          },
-          colors: {
-            pastel: {
-              sky: '#EBF6FC',
-              blue: '#5BA4CF',
-              blueDark: '#3A7CA5',
-              cream: '#FFFBF2',
-              sand: '#F5EFE0',
-              mint: '#E3F7F0',
-              mintDark: '#2E9E7A',
-              peach: '#FFF0E5',
-              orange: '#F48C42',
-              rose: '#FFE8EA',
-              red: '#E04F5F',
-              ink: '#2C3E50',
-              muted: '#64748B',
-            }
-          }
-        }
-      }
-    };
-  </script>
-
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ถอดรหัสป้องกันฝุ่น PM 2.5</title>
   <style>
-    /* พื้นหลังเปลี่ยนตามข้อ (1-4) ไม่ซ้ำกัน */
-    body[data-scene="1"] { background: linear-gradient(135deg, #fff7ed 0%, #ffedd5 55%, #fef3c7 100%); }
-    body[data-scene="2"] { background: linear-gradient(135deg, #ecfeff 0%, #e0f2fe 55%, #dbeafe 100%); }
-    body[data-scene="3"] { background: linear-gradient(135deg, #fef2f2 0%, #ffe4e6 55%, #ffedd5 100%); }
-    body[data-scene="4"] { background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 55%, #e0f2fe 100%); }
-
-    /* ตัวจับเวลา + ไอคอนนาฬิกาทราย */
-    .timer-badge {
+    :root {
+      --bg: #fffaf2;
+      --card: #ffffff;
+      --ink: #1f2937;
+      --muted: #6b7280;
+      --accent: #0f766e;
+      --accent-soft: #ccfbf1;
+      --warn: #b45309;
+      --warn-soft: #fef3c7;
+      --border: #e5e7eb;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+    }
+    .wrap {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+    }
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    .pill {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 6px 12px;
+      padding: 8px 14px;
       border-radius: 999px;
-      font-weight: 800;
-      font-size: 0.95rem;
-      background: #0f172a;
-      color: #ffffff;
-      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.18);
+      background: var(--card);
+      border: 1px solid var(--border);
+      font-weight: 600;
+      font-size: 14px;
     }
-    .timer-badge.warn { background: #ea580c; }
-    .timer-badge.danger { background: #dc2626; animation: pulseLock 0.7s infinite alternate; }
-    .hourglass-spin { display: inline-block; animation: hourglassFlip 2.4s ease-in-out infinite; }
-
-    /* ช่องใส่รหัสล็อก 4 หลักแบบสดใส ใหญ่ และตื่นเต้น */
-    .lockbox-panel {
-      margin-top: 20px;
-      padding: 20px;
-      border-radius: 24px;
-      background: linear-gradient(135deg, #ff6b00 0%, #f59e0b 50%, #ef4444 100%);
-      color: #ffffff;
-      box-shadow: 0 14px 32px rgba(239, 68, 68, 0.28);
-      border: 3px solid #fde047;
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
     }
-    .lockbox-inputs {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(64px, 1fr));
-      gap: 12px;
-      margin: 14px 0;
+    button {
+      cursor: pointer;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      padding: 9px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      background: var(--card);
+      color: var(--ink);
     }
-    .lockbox-inputs input {
-      height: 76px;
-      font-size: 2.2rem;
-      font-weight: 900;
-      text-align: center;
-      border-radius: 18px;
-      border: 3px solid #ffffff;
-      background: #fffbeb;
-      color: #9a3412;
-      outline: none;
+    button.primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
     }
-    .lockbox-inputs input:focus {
-      transform: scale(1.06);
-      box-shadow: 0 0 0 5px rgba(254, 240, 138, 0.75);
+    button.warn-btn {
+      background: var(--warn-soft);
+      color: var(--warn);
+      border-color: #fcd34d;
     }
-
-    @keyframes hourglassFlip {
-      0%, 70% { transform: rotate(0deg); }
-      85%, 100% { transform: rotate(180deg); }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.05);
     }
-    @keyframes pulseLock {
-      from { transform: scale(1); }
-      to { transform: scale(1.04); }
+    .hero-box {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #111827;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
     }
-
-    body {
-      font-family: 'Noto Sans Thai', 'Sarabun', sans-serif;
-      background: linear-gradient(135deg, #EBF6FC 0%, #FFFBF2 50%, #FFF0E5 100%);
-      color: #2C3E50;
-      min-height: 100vh;
-      overflow-x: hidden;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    h1, h2, h3, h4, .font-heading {
-      font-family: 'Prompt', 'Noto Sans Thai', sans-serif;
-    }
-
-    /* Smooth screen transition */
-    .screen-enter {
-      animation: fadeSlideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-    @keyframes fadeSlideUp {
-      from { opacity: 0; transform: translateY(16px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    /* Subtle Ken Burns zoom */
-    .ken-burns {
-      animation: kenBurnsZoom 18s ease-in-out infinite alternate;
-      transform-origin: center center;
-    }
-    @keyframes kenBurnsZoom {
-      0% { transform: scale(1); }
-      100% { transform: scale(1.06); }
-    }
-
-    /* Drifting smoke / haze overlays */
-    .smoke-layer {
-      background: radial-gradient(ellipse at 25% 40%, rgba(255,255,255,0.48) 0%, transparent 60%),
-                  radial-gradient(ellipse at 75% 65%, rgba(226,232,240,0.42) 0%, transparent 55%);
-      animation: driftHaze 9s ease-in-out infinite alternate;
-    }
-    .smoke-dark {
-      background: radial-gradient(ellipse at 30% 25%, rgba(30,41,59,0.32) 0%, transparent 65%),
-                  radial-gradient(ellipse at 75% 40%, rgba(15,23,42,0.42) 0%, transparent 60%);
-      animation: driftHaze 8s ease-in-out infinite alternate;
-    }
-    @keyframes driftHaze {
-      0% { transform: translateX(-4%) translateY(0); opacity: 0.72; }
-      100% { transform: translateX(4%) translateY(-2%); opacity: 0.95; }
-    }
-
-    /* Rising fire & smoke SVG animations */
-    .flame-flicker {
-      animation: flameFlicker 1.2s ease-in-out infinite alternate;
-      transform-origin: bottom center;
-    }
-    @keyframes flameFlicker {
-      0% { transform: scaleY(0.92) scaleX(0.97); opacity: 0.85; }
-      100% { transform: scaleY(1.08) scaleX(1.03); opacity: 1; }
-    }
-    .smoke-rise {
-      animation: smokeRise 5.5s ease-in-out infinite;
-    }
-    @keyframes smokeRise {
-      0% { transform: translateY(6px) translateX(0); opacity: 0.55; }
-      50% { transform: translateY(-6px) translateX(8px); opacity: 0.85; }
-      100% { transform: translateY(-16px) translateX(-4px); opacity: 0.35; }
-    }
-
-    /* Button press effect */
-    .btn-game {
-      transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.2s ease;
-    }
-    .btn-game:active { transform: scale(0.97); }
-
-    /* Orange / Red alert pulses */
-    .orange-pulse { animation: orangeBadgePulse 1.8s ease-in-out infinite; }
-    @keyframes orangeBadgePulse {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(244, 140, 66, 0.55); }
-      50% { box-shadow: 0 0 0 12px rgba(244, 140, 66, 0); }
-    }
-    .red-pulse { animation: redBadgePulse 1.4s ease-in-out infinite; }
-    @keyframes redBadgePulse {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(224, 79, 95, 0.6); }
-      50% { box-shadow: 0 0 0 12px rgba(224, 79, 95, 0); }
-    }
-
-    /* Floating symptom chips & speech bubbles */
-    .float-bob-1 { animation: floatBob 2.8s ease-in-out infinite; }
-    .float-bob-2 { animation: floatBob 3.1s ease-in-out infinite 0.5s; }
-    .float-bob-3 { animation: floatBob 2.6s ease-in-out infinite 1s; }
-    @keyframes floatBob {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-5px); }
-    }
-
-    /* Gentle shake on rumor notification */
-    .chat-shake { animation: subtleShake 0.45s ease-in-out; }
-    @keyframes subtleShake {
-      0%, 100% { transform: translateX(0); }
-      20% { transform: translateX(-6px); }
-      40% { transform: translateX(6px); }
-      60% { transform: translateX(-4px); }
-      80% { transform: translateX(4px); }
-    }
-
-    /* Lockbox soft aura glow & unlock lid animation */
-    .lockbox-aura {
-      animation: auraGlow 2.4s ease-in-out infinite alternate;
-    }
-    @keyframes auraGlow {
-      0% { box-shadow: 0 12px 30px -8px rgba(251, 191, 36, 0.35), 0 0 0 0 rgba(91, 164, 207, 0.25); }
-      100% { box-shadow: 0 18px 42px -6px rgba(251, 191, 36, 0.65), 0 0 0 10px rgba(91, 164, 207, 0); }
-    }
-    .shackle-open {
-      transform: translateY(-14px) rotate(-18deg);
-      transform-origin: 70% 50%;
-      transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
-
-    /* Critical red edge heartbeat (Scene 4 <= 30s) */
-    .red-heartbeat { animation: heartbeatBorder 1s ease-in-out infinite; }
-    @keyframes heartbeatBorder {
-      0%, 100% { box-shadow: inset 0 0 0 0 rgba(224, 79, 95, 0); }
-      50% { box-shadow: inset 0 0 46px 12px rgba(224, 79, 95, 0.5); }
-    }
-
-    /* Timer pulse when <= 15s */
-    .timer-urgent { animation: timerPulse 0.75s ease-in-out infinite; }
-    @keyframes timerPulse {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.04); }
-    }
-
-    .dial-btn {
-      user-select: none;
-      touch-action: manipulation;
-    }
-
-    #sceneCanvas, #confettiCanvas {
-      position: fixed;
-      inset: 0;
+    .hero-box img {
       width: 100%;
       height: 100%;
-      pointer-events: none;
+      object-fit: cover;
+      display: block;
     }
-    #sceneCanvas { z-index: 0; }
-    #confettiCanvas { z-index: 45; }
-
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    .body {
+      padding: 22px;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 24px;
+      text-align: center;
+    }
+    .subtitle {
+      margin: 0 0 18px;
+      text-align: center;
+      color: var(--muted);
+    }
+    .rules {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 14px;
+      padding: 16px 18px;
+      margin-bottom: 18px;
+    }
+    .rules ol {
+      margin: 8px 0 0;
+      padding-left: 20px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 1px 8px;
+      border-radius: 8px;
+      background: #e0f2fe;
+      color: #0369a1;
+      font-weight: 700;
+      font-size: 13px;
+    }
+    label {
+      display: block;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    input, textarea, select {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      font-size: 15px;
+      margin-bottom: 14px;
+      background: #fff;
+    }
+    .choices {
+      display: grid;
+      gap: 10px;
+      margin: 14px 0 18px;
+    }
+    .choice {
+      text-align: left;
+      border-radius: 14px;
+      padding: 14px 16px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+    }
+    .choice.selected {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+    .meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+      font-weight: 700;
+    }
+    .hidden { display: none !important; }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 999;
+    }
+    .modal {
+      width: 100%;
+      max-width: 520px;
+      background: #fff;
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.25);
+    }
+    .status {
+      margin-top: 10px;
+      font-size: 14px;
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .lock-digits {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      max-width: 280px;
+      margin: 12px auto;
+    }
+    .lock-digits input {
+      text-align: center;
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 0;
+    }
   </style>
 </head>
-<body class="relative flex flex-col items-center justify-start py-4 px-3 sm:py-6 sm:px-4">
-
-  <!-- Background Animated Particles Canvas -->
-  <canvas id="sceneCanvas"></canvas>
-  <!-- Confetti Canvas -->
-  <canvas id="confettiCanvas"></canvas>
-  <!-- Critical Red Overlay (Scene 4 <= 30s) -->
-  <div id="criticalOverlay" class="fixed inset-0 pointer-events-none z-10 transition-opacity duration-300 opacity-0"></div>
-
-  <!-- Top Utility Bar -->
-  <header class="relative z-20 w-full max-w-2xl flex items-center justify-between gap-2 mb-3">
-    <div class="flex items-center gap-2 bg-white/90 backdrop-blur-md px-3.5 py-1.5 rounded-full shadow-sm border border-sky-100">
-      <span class="w-2.5 h-2.5 rounded-full bg-pastel-blue animate-pulse"></span>
-      <span class="font-heading text-xs sm:text-sm font-semibold text-pastel-ink truncate max-w-[190px] sm:max-w-xs">
-        ถอดรหัสป้องกันฝุ่น PM 2.5
-      </span>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="pill">ถอดรหัสป้องกันฝุ่น PM 2.5</div>
+      <div class="actions">
+        <button id="soundToggleBtn" type="button">เสียง: เปิด</button>
+        <button id="openResearcherBtn" class="warn-btn" type="button">โหมดผู้วิจัย</button>
+      </div>
     </div>
 
-    <div class="flex items-center gap-2">
-      <button id="soundToggleBtn" type="button" aria-label="เปิด/ปิดเสียง"
-        class="btn-game flex items-center gap-1.5 bg-white/90 hover:bg-white px-3 py-2 rounded-full shadow-sm border border-sky-100 text-xs sm:text-sm font-medium text-pastel-ink">
-        <span id="soundIcon">🔊</span>
-        <span id="soundLabel" class="hidden sm:inline">เสียง: เปิด</span>
-      </button>
+    <div class="card">
+      <div class="hero-box">
+        <img id="sceneImg" src="./1.jpeg" alt="ภาพประกอบสถานการณ์ PM 2.5" />
+      </div>
 
-      <button id="openResearcherBtn" type="button"
-        class="btn-game flex items-center gap-1.5 bg-pastel-cream/95 hover:bg-white px-3 py-2 rounded-full shadow-sm border border-amber-200/80 text-xs sm:text-sm font-semibold text-amber-800">
-        <span>🔐</span>
-        <span>โหมดผู้วิจัย</span>
-      </button>
+      <div class="body">
+        <!-- หน้าแรก -->
+        <section id="introScreen">
+          <h1>ถอดรหัสป้องกันฝุ่น PM 2.5</h1>
+          <p class="subtitle">เกมสถานการณ์จำลองเพื่อบูรณาการทักษะความรอบรู้ด้านสุขภาพในการป้องกันฝุ่นละออง PM 2.5 สำหรับผู้ดูแลเด็กก่อนวัยเรียน</p>
+
+          <div class="rules">
+            <strong>กติกาการเข้าร่วมกิจกรรม</strong>
+            <ol>
+              <li>มีสถานการณ์จำลอง <strong>4 ฉาก</strong> จับเวลาฉากละ <strong>120 วินาที (2 นาที)</strong></li>
+              <li>คำตอบที่ถูกต้องจะแปลงเป็นตัวเลขรหัส 1 หลัก:
+                <span class="badge">ก = 1</span>
+                <span class="badge">ข = 2</span>
+                <span class="badge">ค = 3</span>
+                <span class="badge">ง = 4</span>
+              </li>
+              <li>ระบบจะ<strong>ยังไม่เฉลยระหว่างทาง</strong> เพื่อให้นำรหัสไปไขกล่องล็อก 4 หลักตอนท้าย</li>
+            </ol>
+          </div>
+
+          <label for="participantInput">รหัสผู้เข้าร่วม *</label>
+          <input id="participantInput" type="text" placeholder="เช่น P01, 001 หรือรหัสกลุ่มตัวอย่างที่ผู้วิจัยกำหนด" />
+          <button id="startBtn" class="primary" type="button">เริ่มภารกิจ</button>
+          <div id="introMsg" class="status"></div>
+        </section>
+
+        <!-- หน้าเล่น -->
+        <section id="gameScreen" class="hidden">
+          <div class="meta">
+            <span id="sceneCounter">ฉากที่ 1 / 4</span>
+            <span id="timerText">เวลา 120 วินาที</span>
+          </div>
+          <h2 id="sceneTitle" style="margin:0 0 8px;"></h2>
+          <p id="sceneDesc" style="margin:0 0 12px;"></p>
+          <div id="choicesBox" class="choices"></div>
+          <div class="actions">
+            <button id="nextBtn" class="primary" type="button">ถัดไป</button>
+          </div>
+        </section>
+
+        <!-- หน้าสรุป / ไขกล่องล็อก -->
+        <section id="resultScreen" class="hidden">
+          <h2 style="margin-top:0; text-align:center;">ทำภารกิจครบทั้ง 4 ฉากแล้ว</h2>
+          <p id="summaryText" style="text-align:center;"></p>
+
+          <div class="rules" style="text-align:center;">
+            <strong>ทดลองไขกล่องล็อก 4 หลัก</strong>
+            <div class="lock-digits">
+              <input id="d1" maxlength="1" inputmode="numeric" autocomplete="off" />
+              <input id="d2" maxlength="1" inputmode="numeric" autocomplete="off" />
+              <input id="d3" maxlength="1" inputmode="numeric" autocomplete="off" />
+              <input id="d4" maxlength="1" inputmode="numeric" autocomplete="off" />
+            </div>
+            <button id="unlockBtn" class="primary" type="button">ตรวจสอบรหัสกล่องล็อก</button>
+            <div id="unlockMsg" class="status"></div>
+          </div>
+
+          <div class="actions" style="justify-content:center;">
+            <button id="submitSheetBtn" class="primary" type="button">บันทึกผลส่งชีต</button>
+            <button id="restartBtn" type="button">เริ่มเล่นใหม่</button>
+          </div>
+          <div id="submitMsg" class="status" style="text-align:center;"></div>
+        </section>
+      </div>
     </div>
-  </header>
+  </div>
 
-  <!-- Main Container -->
-  <main class="relative z-20 w-full max-w-2xl">
-
-    <!-- ==================== SCREEN 1: START SCREEN ==================== -->
-    <section id="screenIntro" class="screen-enter bg-white/95 backdrop-blur-md rounded-3xl shadow-xl border border-white overflow-hidden">
-      <div id="heroMediaContainer" class="relative w-full aspect-[16/9] sm:aspect-[2/1] overflow-hidden bg-slate-800"></div>
-
-      <div class="p-5 sm:p-7 space-y-5">
-        <p class="text-sm sm:text-base text-pastel-muted leading-relaxed text-center">
-          เกมสถานการณ์จำลองเพื่อบูรณาการทักษะความรอบรู้ด้านสุขภาพในการป้องกันฝุ่นละออง PM 2.5 สำหรับผู้ดูแลเด็กก่อนวัยเรียน
-        </p>
-
-        <div class="bg-pastel-cream rounded-2xl p-4 sm:p-5 border border-amber-100">
-          <h2 class="font-heading text-sm sm:text-base font-bold text-pastel-ink mb-2.5 flex items-center gap-2">
-            <span>📋</span> กติกาการเข้าร่วมกิจกรรม
-          </h2>
-          <ul class="space-y-2 text-sm sm:text-base text-slate-700 leading-relaxed">
-            <li class="flex items-start gap-2">
-              <span class="text-pastel-blueDark font-bold">1.</span>
-              <span>มีสถานการณ์จำลอง <strong>4 ฉาก</strong> จับเวลาฉากละ <strong>120 วินาที (2 นาที)</strong></span>
-            </li>
-            <li class="flex items-start gap-2">
-              <span class="text-pastel-blueDark font-bold">2.</span>
-              <span>คำตอบที่ถูกต้องจะแปลงเป็นตัวเลขรหัส 1 หลัก:
-                <span class="inline-flex flex-wrap gap-1.5 mt-1">
-                  <span class="px-2 py-0.5 rounded-lg bg-white border border-sky-100 font-bold text-xs text-pastel-blueDark">ก = 1</span>
-                  <span class="px-2 py-0.5 rounded-lg bg-white border border-sky-100 font-bold text-xs text-pastel-blueDark">ข = 2</span>
-                  <span class="px-2 py-0.5 rounded-lg bg-white border border-sky-100 font-bold text-xs text-pastel-blueDark">ค = 3</span>
-                  <span class="px-2 py-0.5 rounded-lg bg-white border border-sky-100 font-bold text-xs text-pastel-blueDark">ง = 4</span>
-                </span>
-              </span>
-            </li>
-            <li class="flex items-start gap-2">
-              <span class="text-pastel-blueDark font-bold">3.</span>
-              <span>ระบบจะ<strong>ยังไม่เฉลยระหว่างทาง</strong> เพื่อให้นำรหัสไปไขกล่องล็อก 4 หลักตอนท้าย และดูเฉลยพร้อมกันเมื่อจบภารกิจ</span>
-            </li>
-          </ul>
+  <!-- โมดอลโหมดผู้วิจัย -->
+  <div id="researcherModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div id="pinStep">
+        <h3 style="margin-top:0;">โหมดผู้วิจัย</h3>
+        <label for="pinInput">กรอกรหัส PIN</label>
+        <input id="pinInput" type="password" inputmode="numeric" autocomplete="off" placeholder="รหัส PIN" />
+        <div class="actions">
+          <button id="verifyPinBtn" class="primary" type="button">ยืนยัน PIN</button>
+          <button id="closeModalBtn" type="button">ปิด</button>
         </div>
-
-        <form id="registerForm" class="space-y-4">
-          <div>
-            <label for="participantInput" class="block font-heading text-sm font-semibold text-pastel-ink mb-1.5">
-              รหัสผู้เข้าร่วม <span class="text-rose-500">*</span>
-            </label>
-            <input id="participantInput" type="text" required placeholder="เช่น P01, 001 หรือรหัสกลุ่มตัวอย่างที่ผู้วิจัยกำหนด"
-              class="w-full px-4 py-3.5 rounded-2xl border-2 border-slate-200 bg-slate-50/70 focus:bg-white focus:border-pastel-blue focus:ring-4 focus:ring-sky-100 outline-none text-base transition" />
-          </div>
-
-          <button type="submit"
-            class="btn-game w-full py-4 rounded-2xl bg-gradient-to-r from-pastel-blue to-pastel-blueDark hover:brightness-105 text-white font-heading font-bold text-lg shadow-lg shadow-sky-200/80 flex items-center justify-center gap-2">
-            <span>เริ่มภารกิจ</span>
-            <span>▶</span>
-          </button>
-        </form>
-      </div>
-    </section>
-
-    <!-- ==================== SCREEN 2: SCENARIO GAME ==================== -->
-    <section id="screenScenario" class="hidden screen-enter space-y-3">
-      <div class="bg-white/95 backdrop-blur-md rounded-2xl shadow-sm border border-white p-3.5 sm:p-4 space-y-2.5">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="flex flex-wrap items-center gap-2">
-            <span id="sceneStepBadge" class="font-heading px-3 py-1 rounded-full bg-pastel-sky text-pastel-blueDark font-bold text-xs sm:text-sm">
-              ฉากที่ 1 / 4
-            </span>
-            <span id="sceneThemeBanner" class="font-heading px-3 py-1 rounded-full bg-amber-100 text-amber-900 font-bold text-xs">
-              ข้อ 1/4 · เช้าหน้าบ้าน: เตรียมตัวให้ไว
-            </span>
-          </div>
-          <div class="flex items-center gap-2">
-            <span id="participantBadge" class="text-xs sm:text-sm text-slate-500 font-semibold truncate max-w-[120px]"></span>
-            <div id="timerBadge" class="timer-badge"><span class="hourglass-spin">⏳</span><span>02:00</span></div>
-            <span id="timerText" class="font-heading text-base sm:text-lg font-bold text-emerald-600 tabular-nums">02:00</span>
-          </div>
-        </div>
-        <div class="w-full h-3.5 bg-slate-100 rounded-full overflow-hidden p-0.5">
-          <div id="timerBar" class="h-full rounded-full bg-emerald-500 transition-all duration-300" style="width: 100%;"></div>
-        </div>
+        <div id="pinMsg" class="status"></div>
       </div>
 
-      <div id="scenarioCard" class="relative overflow-hidden bg-white/95 backdrop-blur-md rounded-3xl shadow-xl border border-white transition-colors duration-500">
-        <div id="sceneMediaFrame" class="relative w-full aspect-[16/9] overflow-hidden bg-slate-100"></div>
-
-        <div class="p-4 sm:p-6 space-y-4">
-          <div>
-            <span id="sceneSkill" class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-sky-50 text-sky-700 border border-sky-100 mb-2"></span>
-            <h2 id="sceneTitle" class="font-heading text-lg sm:text-xl font-bold text-pastel-ink"></h2>
-          </div>
-
-          <p id="sceneText" class="text-base sm:text-lg text-slate-700 leading-relaxed bg-slate-50/90 p-4 rounded-2xl border border-slate-100"></p>
-
-          <div id="choicesContainer" class="space-y-2.5 sm:space-y-3"></div>
+      <div id="panelStep" class="hidden">
+        <h3 style="margin-top:0;">ตั้งค่างานวิจัย</h3>
+        <label for="gasUrlInput">Google Apps Script Web App URL (/exec)</label>
+        <input id="gasUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
+        <label for="scenePreviewSelect">ทดสอบดูภาพประกอบ (1.jpeg - 6.jpeg)</label>
+        <select id="scenePreviewSelect">
+          <option value="./1.jpeg">ฉากปก / 1.jpeg</option>
+          <option value="./2.jpeg">ฉากที่ 1 / 2.jpeg</option>
+          <option value="./3.jpeg">ฉากที่ 2 / 3.jpeg</option>
+          <option value="./4.jpeg">ฉากที่ 3 / 4.jpeg</option>
+          <option value="./5.jpeg">ฉากที่ 4 / 5.jpeg</option>
+          <option value="./6.jpeg">สรุปผล / 6.jpeg</option>
+        </select>
+        <div class="actions">
+          <button id="saveConfigBtn" class="primary" type="button">บันทึกการตั้งค่า</button>
+          <button id="exportCsvBtn" type="button">ส่งออก CSV</button>
+          <button id="closePanelBtn" type="button">ปิด</button>
         </div>
+        <div id="panelMsg" class="status"></div>
       </div>
+    </div>
+  </div>
 
-      <div class="bg-white/92 backdrop-blur-md rounded-2xl shadow-sm border border-white px-4 py-3 flex items-center justify-between gap-2">
-        <span class="font-heading text-xs sm:text-sm font-semibold text-slate-600 flex items-center gap-1.5">
-          <span>🔑</span> รหัสที่เก็บได้
-        </span>
-        <div id="codeBag" class="flex items-center gap-2"></div>
-      </div>
-    </section>
+  <script>
+    const RESEARCHER_PIN = "1990";
+    const LOCKBOX_CODE = "2341";
+    const STORAGE_GAS_KEY = "pm25_gas_url_v1";
+    const STORAGE_LOGS_KEY = "pm25_logs_v1";
 
-    <!-- ==================== SCREEN 3: LOCKBOX ==================== -->
-    <section id="screenLockbox" class="hidden screen-enter bg-white/95 backdrop-blur-md rounded-3xl shadow-xl border border-white p-5 sm:p-8 text-center">
-      <div class="mb-4">
-        <span class="inline-block px-3 py-1 rounded-full bg-pastel-mint text-pastel-mintDark font-heading text-xs font-bold mb-2">
-          ขั้นตอนสุดท้าย
-        </span>
-        <h2 class="font-heading text-xl sm:text-2xl font-bold text-pastel-ink">ไขกล่องล็อกรหัส 4 หลัก</h2>
-        <p class="text-sm sm:text-base text-pastel-muted mt-1">
-          นำรหัสที่คุณเก็บได้จากทั้ง 4 ฉากมาหมุนตั้งค่าบนกล่องล็อก แล้วกดปุ่มปลดล็อก
-        </p>
-      </div>
+    const SCENES = [
+      {
+        img: "./2.jpeg",
+        title: "สถานการณ์ที่ 1: ค่า PM 2.5 เริ่มสูงตอนเช้า",
+        desc: "ก่อนพาเด็กเล็กออกจากบ้าน ค่า PM 2.5 อยู่ในระดับที่เริ่มมีผลต่อสุขภาพ ควรตัดสินใจอย่างไร",
+        correctIndex: 1,
+        choices: [
+          "ก. พาเด็กออกไปวิ่งเล่นหน้าบ้านตามปกติ",
+          "ข. เลื่อนกิจกรรมกลางแจ้งและปิดประตูหน้าต่างให้มิดชิด",
+          "ค. เปิดพัดลมดูดอากาศดึงลมจากนอกบ้านเข้ามา",
+          "ง. ให้เด็กสวมผ้าเช็ดหน้าแทนหน้ากากแล้วออกนอกบ้าน"
+        ]
+      },
+      {
+        img: "./3.jpeg",
+        title: "สถานการณ์ที่ 2: การเลือกอุปกรณ์กรองอากาศในห้องเด็ก",
+        desc: "ผู้ดูแลต้องการลดฝุ่นละอองขนาดเล็กในห้องนอนของเด็กก่อนวัยเรียน ควรเลือกแนวทางใด",
+        correctIndex: 2,
+        choices: [
+          "ก. จุดธูปหรือกำยานเพื่อดับกลิ่นอับ",
+          "ข. ฉีดสเปรย์ปรับอากาศให้ทั่วห้อง",
+          "ค. ใช้เครื่องฟอกอากาศแผ่นกรอง HEPA หรือชุดกรองที่ได้มาตรฐาน",
+          "ง. เปิดแอร์โดยไม่ล้างแผ่นกรองเลยตลอดปี"
+        ]
+      },
+      {
+        img: "./4.jpeg",
+        title: "สถานการณ์ที่ 3: การดูแลเด็กหลังกลับจากพื้นที่ฝุ่นสูง",
+        desc: "หลังกลับถึงบ้านและพบว่าเด็กมีฝุ่นเกาะตามเสื้อผ้า ควรปฏิบัติอย่างไร",
+        correctIndex: 3,
+        choices: [
+          "ก. ให้เด็กลงไปนอนบนที่นอนทันที",
+          "ข. ปัดฝุ่นด้วยมือเปล่าในห้องนั่งเล่น",
+          "ค. รอจนถึงเช้าค่อยอาบน้ำ",
+          "ง. เปลี่ยนเสื้อผ้า ล้างหน้า ล้างมือ และอาบน้ำให้เด็กทันที"
+        ]
+      },
+      {
+        img: "./5.jpeg",
+        title: "สถานการณ์ที่ 4: การสังเกตอาการผิดปกติของเด็ก",
+        desc: "ระหว่างวันฝุ่นหนาแน่น เด็กเริ่มไอถี่หรือหายใจลำบาก ควรทำอย่างไร",
+        correctIndex: 0,
+        choices: [
+          "ก. พาเข้าที่ปลอดภัย ประเมินอาการ และรีบพบแพทย์หากมีอาการเตือน",
+          "ข. ให้ดื่มน้ำเย็นจัดแล้วรออาการหายเอง",
+          "ค. ให้ยาพ่นหรือยาเก่าของคนอื่นโดยไม่ปรึกษา",
+          "ง. พาออกไปรับลมเย็นนอกบ้าน"
+        ]
+      }
+    ];
 
-      <div id="lockboxVisual" class="relative inline-block w-52 h-52 sm:w-64 sm:h-64 rounded-3xl overflow-hidden lockbox-aura border-4 border-amber-200/80 bg-pastel-cream mx-auto my-2"></div>
+    const state = {
+      participantCode: "",
+      sceneIdx: 0,
+      answers: [],
+      remainingSec: 120,
+      timerId: null,
+      soundOn: true,
+      startTimeMs: 0
+    };
 
-      <div class="lockbox-panel text-center">
-        <div class="font-heading text-base sm:text-lg font-extrabold tracking-wide">
-          🔐 ภารกิจไขรหัสกล่องล็อก 4 หลัก
-        </div>
-        <div id="dialsContainer" class="lockbox-inputs"></div>
-        <p id="lockStatusMsg" class="min-h-[24px] text-sm font-semibold mb-3 text-amber-50">
-          ตรวจสอบรหัสทั้ง 4 หลักแล้วกดปุ่มด้านล่าง
-        </p>
-        <button id="unlockBtn" type="button"
-          class="btn-game w-full sm:w-auto sm:min-w-[260px] py-4 px-8 rounded-2xl bg-white text-orange-700 font-heading font-extrabold text-lg shadow-lg hover:bg-amber-50">
-          🔓 ไขรหัสกล่องล็อก
-        </button>
-      </div>
-    </section>
+    const $ = (id) => document.getElementById(id);
 
-    <!-- ==================== SCREEN 4: RESULTS & DEBRIEFING ==================== -->
-    <section id="screenSummary" class="hidden screen-enter space-y-4">
-      <div class="bg-white/95 backdrop-blur-md rounded-3xl shadow-xl border border-white p-5 sm:p-7 text-center">
-        <div id="resultIcon" class="w-16 h-16 mx-auto rounded-2xl flex items-center justify-center text-3xl mb-3 shadow-inner"></div>
-        <h2 id="resultHeading" class="font-heading text-xl sm:text-2xl font-bold mb-2"></h2>
-        <div id="resultMessageBox" class="text-sm sm:text-base leading-relaxed mb-5 p-4 rounded-2xl border"></div>
+    function setSceneImage(src) {
+      const img = $("sceneImg");
+      img.src = src;
+      img.onerror = () => {
+        img.src = "./1.jpeg";
+      };
+    }
 
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 mb-5">
-          <div class="bg-pastel-sky/75 rounded-2xl p-3 border border-sky-100">
-            <div class="text-xs text-slate-500">คะแนนรวม</div>
-            <div id="sumScore" class="font-heading text-xl font-bold text-pastel-blueDark mt-0.5">0 / 4</div>
-          </div>
-          <div class="bg-pastel-cream rounded-2xl p-3 border border-amber-100">
-            <div class="text-xs text-slate-500">สถานะ</div>
-            <div id="sumStatus" class="font-heading text-base font-bold text-amber-700 mt-1">-</div>
-          </div>
-          <div class="bg-pastel-mint/75 rounded-2xl p-3 border border-emerald-100">
-            <div class="text-xs text-slate-500">เวลารวมที่ใช้</div>
-            <div id="sumTotalTime" class="font-heading text-xl font-bold text-pastel-mintDark mt-0.5">0 วิ</div>
-          </div>
-          <div class="bg-slate-50 rounded-2xl p-3 border border-slate-200">
-            <div class="text-xs text-slate-500">เวลาเฉลี่ย/ฉาก</div>
-            <div id="sumAvgTime" class="font-heading text-xl font-bold text-slate-700 mt-0.5">0 วิ</div>
-          </div>
-        </div>
+    function playBeep(freq = 660) {
+      if (!state.soundOn) return;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.frequency.value = freq;
+        gain.gain.value = 0.04;
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.12);
+      } catch (_) {}
+    }
 
-        <div id="syncStatusBox" class="rounded-2xl p-3.5 text-left text-xs sm:text-sm border flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-slate-50 border-slate-200">
-          <div id="syncStatusText" class="space-y-0.5"></div>
-          <button id="retrySyncBtn" type="button" class="hidden btn-game px-3 py-1.5 rounded-xl bg-pastel-blue text-white text-xs font-semibold shrink-0">
-            ส่งข้อมูลซ้ำ
-          </button>
-        </div>
-      </div>
+    function stopTimer() {
+      if (state.timerId) {
+        clearInterval(state.timerId);
+        state.timerId = null;
+      }
+    }
 
-      <div class="bg-white/95 backdrop-blur-md rounded-3xl shadow-xl border border-white p-5 sm:p-7">
-        <h3 class="font-heading text-lg font-bold text-pastel-ink mb-4 flex items-center gap-2">
-          <span>📖</span> เฉลยละเอียดและเหตุผลทั้ง 4 ฉาก
-        </h3>
-        <div id="debriefList" class="space-y-4"></div>
+    function startTimer() {
+      stopTimer();
+      state.remainingSec = 120;
+      $("timerText").textContent = `เวลา ${state.remainingSec} วินาที`;
+      state.timerId = setInterval(() => {
+        state.remainingSec -= 1;
+        $("timerText").textContent = `เวลา ${Math.max(0, state.remainingSec)} วินาที`;
+        if (state.remainingSec <= 0) {
+          stopTimer();
+          handleNextScene(true);
+        }
+      }, 1000);
+    }
 
-        <button id="restartBtn" type="button"
-          class="btn-game w-full mt-6 py-4 rounded-2xl bg-gradient-to-r from-pastel-blue to-pastel-blueDark text-white font-heading font-bold text-base shadow-md">
-          ↩ เล่นอีกครั้ง (ผู้เข้าร่วมคนใหม่)
-        </button>
-      </div>
-    </section>
+    function renderScene() {
+      const sc = SCENES[state.sceneIdx];
+      setSceneImage(sc.img);
+      $("sceneCounter").textContent = `ฉากที่ ${state.sceneIdx + 1} / ${SCENES.length}`;
+      $("sceneTitle").textContent = sc.title;
+      $("sceneDesc").textContent = sc.desc;
 
-    <!-- ==================== MODAL: RESEARCHER VIEW ==================== -->
-    <div id="researcherModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
-      <div class="bg-white rounded-3xl shadow-2xl w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden">
-        <div class="px-5 py-4 bg-pastel-cream border-b border-amber-100 flex items-center justify-between">
-          <div>
-            <h3 class="font-heading font-bold text-lg text-pastel-ink flex items-center gap-2">
-              <span>🔐</span> โหมดผู้วิจัย (Researcher View)
-            </h3>
-            <p class="text-xs text-slate-500">จัดการภาพประกอบในเกม ดูคะแนนรายบุคคล และส่งออกไฟล์ CSV / JSON</p>
-          </div>
-          <button id="closeResearcherBtn" type="button" class="w-9 h-9 rounded-full bg-white border border-slate-200 flex items-center justify-center text-slate-500 hover:text-slate-800">
-            ✕
-          </button>
-        </div>
+      const box = $("choicesBox");
+      box.innerHTML = "";
+      sc.choices.forEach((text, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "choice" + (state.answers[state.sceneIdx] === idx ? " selected" : "");
+        btn.textContent = text;
+        btn.addEventListener("click", () => {
+          state.answers[state.sceneIdx] = idx;
+          playBeep(740);
+          renderScene();
+        });
+        box.appendChild(btn);
+      });
 
-        <div id="researcherPinGate" class="p-6 sm:p-8 text-center">
-          <p class="text-sm text-slate-600 mb-4">กรุณากรอกรหัส PIN ของผู้วิจัยเพื่อเข้าดูข้อมูลและจัดการภาพ</p>
-          <div class="max-w-xs mx-auto space-y-3">
-            <input id="pinInput" type="password" inputmode="numeric" placeholder="รหัส PIN"
-              class="w-full px-4 py-3 rounded-2xl border-2 border-slate-200 text-center text-lg tracking-widest focus:border-pastel-blue outline-none" />
-            <p id="pinError" class="text-xs text-rose-500 hidden">รหัส PIN ไม่ถูกต้อง กรุณาลองใหม่</p>
-            <button id="verifyPinBtn" type="button"
-              class="btn-game w-full py-3 rounded-2xl bg-pastel-blueDark text-white font-heading font-bold">
-              เข้าสู่โหมดผู้วิจัย
-            </button>
-          </div>
-        </div>
+      $("nextBtn").textContent = state.sceneIdx === SCENES.length - 1 ? "ส่งคำตอบและดูรหัสกล่องล็อก" : "ถัดไป";
+      startTimer();
+    }
 
-        <div id="researcherContent" class="hidden flex-1 overflow-y-auto p-4 sm:p-6 space-y-5">
-          <div class="bg-pastel-sky/60 rounded-2xl p-4 border border-sky-200 space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h4 class="font-heading text-sm font-bold text-pastel-blueDark flex items-center gap-1.5">
-                  <span>🖼️</span> จัดการภาพประกอบทั้ง 6 ฉาก (Image Manager)
-                </h4>
-                <p class="text-xs text-slate-600">อัปโหลดไฟล์ภาพจากเครื่องของคุณ ภาพจะถูกย่อขนาดและบันทึกในเบราว์เซอร์ทันที</p>
-              </div>
-              <button id="resetImagesBtn" type="button"
-                class="btn-game px-3 py-1.5 rounded-xl bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 text-xs font-semibold">
-                รีเซ็ตเป็นภาพเริ่มต้น
-              </button>
-            </div>
-            <div id="imageManagerGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
-            <p id="imgManagerMsg" class="text-xs font-semibold text-emerald-700 min-h-[16px]"></p>
-          </div>
+    function handleNextScene(isTimeout = false) {
+      if (!isTimeout && state.answers[state.sceneIdx] === undefined) {
+        alert("กรุณาเลือกคำตอบก่อนไปฉากถัดไปครับ");
+        return;
+      }
+      stopTimer();
+      if (state.sceneIdx < SCENES.length - 1) {
+        state.sceneIdx += 1;
+        renderScene();
+      } else {
+        showResult();
+      }
+    }
 
-          <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 space-y-2">
-            <label class="block font-heading text-xs font-bold text-slate-700">Google Apps Script Web App URL (ไม่บังคับ — สำหรับซิงก์คะแนนข้ามเครื่อง)</label>
-            <div class="flex flex-col sm:flex-row gap-2">
-              <input id="scriptUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec"
-                class="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm bg-white outline-none focus:border-pastel-blue" />
-              <button id="saveScriptUrlBtn" type="button" class="btn-game px-4 py-2 rounded-xl bg-pastel-blue text-white text-xs sm:text-sm font-semibold shrink-0">
-                บันทึก URL
-              </button>
-            </div>
-            <p id="urlSaveMsg" class="text-xs text-emerald-600 hidden">บันทึก URL เรียบร้อยแล้ว</p>
-          </div>
+    function calcScore() {
+      let score = 0;
+      SCENES.forEach((sc, i) => {
+        if (state.answers[i] === sc.correctIndex) score += 1;
+      });
+      return score;
+    }
 
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div class="bg-pastel-sky/65 rounded-2xl p-3 border border-sky-100">
-              <div class="text-xs text-slate-500">จำนวนผู้เข้าร่วมทั้งหมด</div>
-              <div id="statCount" class="font-heading text-2xl font-bold text-pastel-blueDark">0</div>
-            </div>
-            <div class="bg-pastel-mint/65 rounded-2xl p-3 border border-emerald-100">
-              <div class="text-xs text-slate-500">คะแนนเฉลี่ย</div>
-              <div id="statAvgScore" class="font-heading text-2xl font-bold text-pastel-mintDark">0.00</div>
-            </div>
-            <div class="bg-pastel-cream rounded-2xl p-3 border border-amber-100">
-              <div class="text-xs text-slate-500">อัตราปลดล็อกสำเร็จ</div>
-              <div id="statUnlockRate" class="font-heading text-2xl font-bold text-amber-700">0%</div>
-            </div>
+    function showResult() {
+      setSceneImage("./6.jpeg");
+      $("gameScreen").classList.add("hidden");
+      $("resultScreen").classList.remove("hidden");
+      const score = calcScore();
+      const totalSec = Math.max(1, Math.round((Date.now() - state.startTimeMs) / 1000));
+      $("summaryText").textContent = `ผู้เข้าร่วม ${state.participantCode} ตอบถูก ${score} / ${SCENES.length} ข้อ ใช้เวลา ${totalSec} วินาที`;
+    }
+
+    function saveLocalLog(payload) {
+      const logs = JSON.parse(localStorage.getItem(STORAGE_LOGS_KEY) || "[]");
+      logs.push(payload);
+      localStorage.setItem(STORAGE_LOGS_KEY, JSON.stringify(logs));
+    }
+
+    async function submitToSheet() {
+      const gasUrl = (localStorage.getItem(STORAGE_GAS_KEY) || "").trim();
+      const totalScore = calcScore();
+      const totalTimeSec = Math.max(1, Math.round((Date.now() - state.startTimeMs) / 1000));
+      const payload = {
+        timestamp: new Date().toISOString(),
+        participant_code: state.participantCode,
+        total_score: totalScore,
+        total_time_sec: totalTimeSec,
+        answers: state.answers.map((a) => (a === undefined ? -1 : a + 1))
+      };
+      saveLocalLog(payload);
+
+      if (!gasUrl) {
+        $("submitMsg").textContent = "บันทึกไว้ในเครื่องแล้ว (ยังไม่ได้ตั้งค่า URL ของ Google Apps Script ในโหมดผู้วิจัย)";
+        return;
+      }
+
+      $("submitMsg").textContent = "กำลังส่งข้อมูลไปยัง Google Sheets...";
+      try {
+        await fetch(gasUrl, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        $("submitMsg").textContent = "ส่งข้อมูลเรียบร้อยแล้ว กรุณาตรวจสอบแถวใหม่ในชีต";
+      } catch (err) {
+        $("submitMsg").textContent = "ส่งไม่สำเร็จ (เก็บสำรองไว้ในเครื่องแล้ว): " + err.message;
+      }
+    }
+
+    $("soundToggleBtn").addEventListener("click", () => {
+      state.soundOn = !state.soundOn;
+      $("soundToggleBtn").textContent = state.soundOn ? "เสียง: เปิด" : "เสียง: ปิด";
+    });
+
+    $("startBtn").addEventListener("click", () => {
+      const code = $("participantInput").value.trim();
+      if (!code) {
+        $("introMsg").textContent = "กรุณากรอกรหัสผู้เข้าร่วมก่อนเริ่มภารกิจ";
+        return;
+      }
+      state.participantCode = code;
+      state.sceneIdx = 0;
+      state.answers = [];
+      state.startTimeMs = Date.now();
+      $("introMsg").textContent = "";
+      $("introScreen").classList.add("hidden");
+      $("resultScreen").classList.add("hidden");
+      $("gameScreen").classList.remove("hidden");
+      renderScene();
+    });
+
+    $("nextBtn").addEventListener("click", () => handleNextScene(false));
+
+    $("unlockBtn").addEventListener("click", () => {
+      const entered = ["d1", "d2", "d3", "d4"].map((id) => $(id).value.trim()).join("");
+      if (entered === LOCKBOX_CODE) {
+        playBeep(980);
+        $("unlockMsg").textContent = "รหัสถูกต้อง เปิดกล่องล็อกสำเร็จ";
+      } else {
+        $("unlockMsg").textContent = "รหัสยังไม่ตรง ลองตรวจสอบอีกครั้ง";
+      }
+    });
+
+    $("submitSheetBtn").addEventListener("click", submitToSheet);
+
+    $("restartBtn").addEventListener("click", () => {
+      stopTimer();
+      setSceneImage("./1.jpeg");
+      $("resultScreen").classList.add("hidden");
+      $("gameScreen").classList.add("hidden");
+      $("introScreen").classList.remove("hidden");
+    });
+
+    function openResearcherModal() {
+      $("pinInput").value = "";
+      $("pinMsg").textContent = "";
+      $("panelMsg").textContent = "";
+      $("pinStep").classList.remove("hidden");
+      $("panelStep").classList.add("hidden");
+      $("researcherModal").classList.remove("hidden");
+    }
+
+    function closeResearcherModal() {
+      $("researcherModal").classList.add("hidden");
+    }
+
+    $("openResearcherBtn").addEventListener("click", openResearcherModal);
+    $("closeModalBtn").addEventListener("click", closeResearcherModal);
+    $("closePanelBtn").addEventListener("click", closeResearcherModal);
+
+    $("verifyPinBtn").addEventListener("click", () => {
+      if ($("pinInput").value.trim() === RESEARCHER_PIN) {
+        $("gasUrlInput").value = localStorage.getItem(STORAGE_GAS_KEY) || "";
+        $("pinStep").classList.add("hidden");
+        $("panelStep").classList.remove("hidden");
+      } else {
+        $("pinMsg").textContent = "PIN ไม่ถูกต้อง";
+      }
+    });
+
+    $("saveConfigBtn").addEventListener("click", () => {
+      const url = $("gasUrlInput").value.trim();
+      localStorage.setItem(STORAGE_GAS_KEY, url);
+      setSceneImage($("scenePreviewSelect").value);
+      $("panelMsg").textContent = "บันทึกการตั้งค่าเรียบร้อยแล้ว";
+    });
+
+    $("scenePreviewSelect").addEventListener("change", (e) => {
+      setSceneImage(e.target.value);
+    });
+
+    $("exportCsvBtn").addEventListener("click", () => {
+      const logs = JSON.parse(localStorage.getItem(STORAGE_LOGS_KEY) || "[]");
+      if (!logs.length) {
+        $("panelMsg").textContent = "ยังไม่มีข้อมูลในเครื่องสำหรับส่งออก";
+        return;
+      }
+      const rows = [
+        ["timestamp", "participant_code", "total_score", "total_time_sec", "answers"].join(","),
+        ...logs.map((r) => [r.timestamp, r.participant_code, r.total_score, r.total_time_sec, `"${(r.answers || []).join("-")}"`].join(","))
+      ];
+      const blob = new Blob([rows.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "pm25_lockbox_results.csv";
+      a.click();
+    });
+  </script>
+</body>
+</html>
