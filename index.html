@@ -524,6 +524,8 @@
   <script>
     const RESEARCHER_PIN = "1990";
     const LOCKBOX_CODE = "2341";
+    // ใส่ URL /exec ของ Apps Script ที่นี่ เพื่อให้ทุกเครื่องส่งผลเข้าชีตได้โดยไม่ต้องตั้งค่าทีละเครื่อง
+    const DEFAULT_GAS_URL = "";
     const STORAGE_GAS_KEY = "pm25_gas_url_v1";
     const STORAGE_MODE_KEY = "pm25_mode_v1";
     // เวลาต่อฉาก: โหมดเข้มข้นใช้ progressive time pressure
@@ -1083,7 +1085,7 @@
     }
 
     async function submitToSheet() {
-      const gasUrl = (localStorage.getItem(STORAGE_GAS_KEY) || "").trim();
+      const gasUrl = (localStorage.getItem(STORAGE_GAS_KEY) || DEFAULT_GAS_URL || "").trim();
       const totalScore = calcScore();
       const totalTimeSec = Math.max(1, Math.round((Date.now() - state.startTimeMs) / 1000));
       const payload = {
@@ -1110,7 +1112,7 @@
         await fetch(gasUrl, {
           method: "POST",
           mode: "no-cors",
-          headers: { "Content-Type": "application/json" },
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify(payload)
         });
         $("submitMsg").textContent = "ส่งข้อมูลเรียบร้อยแล้ว กรุณาตรวจสอบแถวใหม่ในชีต";
@@ -1203,7 +1205,7 @@
 
     $("verifyPinBtn").addEventListener("click", () => {
       if ($("pinInput").value.trim() === RESEARCHER_PIN) {
-        $("gasUrlInput").value = localStorage.getItem(STORAGE_GAS_KEY) || "";
+        $("gasUrlInput").value = localStorage.getItem(STORAGE_GAS_KEY) || DEFAULT_GAS_URL;
         $("modeSelect").value = getMode();
         $("pinStep").classList.add("hidden");
         $("panelStep").classList.remove("hidden");
