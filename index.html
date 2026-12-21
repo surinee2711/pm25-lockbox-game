@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ถอดรหัสป้องกันฝุ่น PM 2.5</title>
+  <meta name="claude:search" content="เกมสถานการณ์จำลองแบบจับเวลา 4 ฉาก ให้ผู้ดูแลเด็กตัดสินใจป้องกันฝุ่น PM 2.5 แล้วนำคำตอบไปไขกล่องล็อก 4 หลัก มีเวลาลดลงทุกฉาก ข้อความไลน์และเสียงเด็กร้องรบกวน หมอกควันและค่าฝุ่นที่เพิ่มขึ้น A timed escape-room style decision game about PM2.5 haze for caregivers." />
   <style>
     :root {
       --bg: #fffaf2;
@@ -82,6 +83,7 @@
       box-shadow: 0 8px 24px rgba(0,0,0,0.05);
     }
     .hero-box {
+      position: relative;
       width: 100%;
       aspect-ratio: 16 / 9;
       background: #111827;
@@ -254,6 +256,100 @@
     .review-card h4 { margin: 0 0 6px; }
     .review-card ul { margin: 6px 0 0; padding-left: 20px; font-size: 14px; }
     .ok-text { color: #0f766e; font-weight: 700; }
+    /* ---------- Simulation under Pressure ---------- */
+    .haze {
+      position: absolute;
+      inset: -20%;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 1.2s ease;
+      background:
+        radial-gradient(ellipse at 20% 30%, rgba(190,170,140,0.75), transparent 55%),
+        radial-gradient(ellipse at 75% 60%, rgba(160,150,135,0.7), transparent 60%),
+        radial-gradient(ellipse at 45% 85%, rgba(200,185,160,0.65), transparent 55%);
+      animation: hazeDrift 18s ease-in-out infinite alternate;
+    }
+    .haze.h2 { animation-duration: 26s; animation-direction: alternate-reverse; filter: blur(6px); }
+    @keyframes hazeDrift {
+      from { transform: translate(-4%, -2%) scale(1); }
+      to { transform: translate(4%, 3%) scale(1.08); }
+    }
+    .haze-tint {
+      position: absolute; inset: 0; pointer-events: none;
+      background: rgba(120, 95, 60, 0.0);
+      transition: background 1.2s ease;
+    }
+    .pm-gauge {
+      position: absolute;
+      top: 10px; left: 10px;
+      padding: 6px 12px;
+      border-radius: 12px;
+      background: rgba(17,24,39,0.78);
+      color: #fff;
+      font-size: 13px;
+      line-height: 1.3;
+      min-width: 150px;
+    }
+    .pm-gauge .val { font-size: 22px; font-weight: 800; }
+    .pm-gauge .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
+    .exposure-wrap { margin: -6px 0 14px; font-size: 13px; color: var(--muted); }
+    .exposure-track { height: 8px; border-radius: 999px; background: #f1f5f9; overflow: hidden; margin-top: 4px; }
+    .exposure-bar { height: 100%; width: 0%; background: linear-gradient(90deg, #f59e0b, #dc2626); transition: width 0.6s ease; }
+    .branch-note {
+      background: #fef2f2;
+      border-left: 5px solid #dc2626;
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin: 0 0 12px;
+      font-size: 15px;
+      color: #7f1d1d;
+    }
+    .toast-area {
+      position: fixed;
+      top: 14px; right: 14px;
+      z-index: 900;
+      display: grid;
+      gap: 10px;
+      width: min(340px, calc(100vw - 28px));
+    }
+    .line-toast {
+      background: #fff;
+      border-radius: 14px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.25);
+      overflow: hidden;
+      animation: toastIn 0.35s ease-out;
+      border: 1px solid #d1fae5;
+    }
+    .line-toast .hd {
+      background: #06c755; color: #fff;
+      font-size: 13px; font-weight: 700;
+      padding: 6px 12px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .line-toast .hd button {
+      background: transparent; border: 0; color: #fff; padding: 0 4px; font-size: 16px;
+    }
+    .line-toast .bd { padding: 10px 12px; font-size: 14px; }
+    .line-toast .from { font-weight: 700; margin-bottom: 2px; }
+    .cry-toast { border-color: #fecaca; }
+    .cry-toast .hd { background: #dc2626; }
+    @keyframes toastIn {
+      from { transform: translateY(-20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .shake { animation: shake 0.45s linear 2; }
+    @keyframes shake {
+      0%,100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+    .consequence {
+      border-top: 6px solid #dc2626;
+      text-align: center;
+    }
+    .consequence .big { font-size: 40px; line-height: 1; margin-bottom: 6px; }
+    .consequence h3 { color: #b91c1c; margin: 6px 0 10px; }
+    .inline-warn { color: #b91c1c; font-weight: 700; font-size: 14px; margin-top: 8px; min-height: 1em; }
     .bad-text { color: #b91c1c; font-weight: 700; }
   </style>
 </head>
@@ -270,6 +366,10 @@
     <div class="card">
       <div class="hero-box">
         <img id="sceneImg" src="./1.jpeg" alt="ภาพประกอบสถานการณ์ PM 2.5" />
+        <div id="hazeTint" class="haze-tint"></div>
+        <div id="haze1" class="haze"></div>
+        <div id="haze2" class="haze h2"></div>
+        <div id="pmGauge" class="pm-gauge hidden"></div>
       </div>
 
       <div class="body">
@@ -280,7 +380,9 @@
           <div class="rules">
             <strong>กติกาการเข้าร่วมกิจกรรม</strong>
             <ol>
-              <li>มีสถานการณ์จำลอง <strong>4 ฉาก</strong> จับเวลาฉากละ <strong>60 วินาที (1 นาที)</strong></li>
+              <li id="ruleTimeLine">มีสถานการณ์จำลอง <strong>4 ฉาก</strong> เวลาจะ<strong>ลดลงทุกฉาก</strong> (60 → 50 → 40 → 30 วินาที) เหมือนสถานการณ์ฝุ่นที่เร่งด่วนขึ้นเรื่อย ๆ</li>
+              <li id="ruleDistractLine">ระหว่างตอบอาจมี<strong>ข้อความไลน์เด้งขึ้นมาและเสียงเด็กร้อง</strong> เหมือนชีวิตจริงของผู้ดูแลเด็ก ให้ตั้งสติและตัดสินใจให้ทัน</li>
+              <li>การตัดสินใจในแต่ละฉาก<strong>ส่งผลต่อสถานการณ์ถัดไป</strong> ถ้าลังเลจนหมดเวลา ลูกของคุณจะยังสัมผัสฝุ่นต่อไป</li>
               <li>คำตอบที่ถูกต้องจะแปลงเป็นตัวเลขรหัส 1 หลัก:
                 <span class="badge">ก = 1</span>
                 <span class="badge">ข = 2</span>
@@ -293,6 +395,7 @@
 
           <label for="participantInput">รหัสผู้เข้าร่วม *</label>
           <input id="participantInput" type="text" placeholder="เช่น 01, P01 หรือรหัสกลุ่มตัวอย่างที่ผู้วิจัยกำหนด" />
+          <p style="margin:-6px 0 14px; font-size:14px; color:var(--muted);">แนะนำให้เปิดเสียงลำโพงหรือใส่หูฟังระหว่างเล่น</p>
           <button id="startBtn" class="primary" type="button">เริ่มภารกิจ</button>
           <div id="introMsg" class="status"></div>
         </section>
@@ -305,13 +408,19 @@
           <div class="timer-track">
             <div id="timerBar" class="timer-bar"></div>
           </div>
+          <div id="exposureWrap" class="exposure-wrap">
+            ลูกสัมผัสฝุ่นสะสม: <strong id="exposureText">0%</strong>
+            <div class="exposure-track"><div id="exposureBar" class="exposure-bar"></div></div>
+          </div>
           <div id="skillTag" class="skill-tag"></div>
           <h2 id="sceneTitle" style="margin:0 0 8px;"></h2>
+          <div id="branchNote" class="branch-note hidden"></div>
           <p id="sceneDesc" style="margin:0 0 12px;"></p>
           <div id="choicesBox" class="choices"></div>
           <div class="actions">
             <button id="nextBtn" class="primary" type="button">ถัดไป</button>
           </div>
+          <div id="nextMsg" class="inline-warn"></div>
         </section>
 
         <section id="resultScreen" class="hidden">
@@ -338,6 +447,7 @@
           <div id="submitMsg" class="status" style="text-align:center; margin-bottom:14px;"></div>
 
           <div id="reviewSection" class="hidden">
+            <div id="pathSummary" class="rules" style="background:#fef2f2;border-color:#fecaca;"></div>
             <h3 style="margin:0 0 10px;">เฉลยและเหตุผลประกอบทั้ง 4 ฉาก</h3>
             <div id="reviewList"></div>
 
@@ -358,6 +468,18 @@
     </div>
   </div>
 
+  <div id="toastArea" class="toast-area"></div>
+
+  <div id="consequenceModal" class="modal-backdrop hidden">
+    <div class="modal consequence">
+      <div class="big">⏰</div>
+      <h3>หมดเวลา!</h3>
+      <p id="consequenceText" style="font-size:17px; font-weight:600; margin:0 0 10px;"></p>
+      <p id="consequenceDetail" style="color:var(--muted); margin:0 0 16px;"></p>
+      <button id="consequenceNextBtn" class="primary" type="button">รับทราบ ไปสถานการณ์ถัดไป</button>
+    </div>
+  </div>
+
   <div id="researcherModal" class="modal-backdrop hidden">
     <div class="modal">
       <div id="pinStep">
@@ -375,6 +497,11 @@
         <h3 style="margin-top:0;">ตั้งค่างานวิจัย</h3>
         <label for="gasUrlInput">Google Apps Script Web App URL (/exec)</label>
         <input id="gasUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
+        <label for="modeSelect">ระดับความเข้มข้นของเกม</label>
+        <select id="modeSelect">
+          <option value="pressure">เข้มข้น (เวลา 60/50/40/30 วินาที + ตัวรบกวน + สถานการณ์ต่อเนื่อง)</option>
+          <option value="standard">มาตรฐานเดิม (60 วินาทีทุกฉาก ไม่มีตัวรบกวน)</option>
+        </select>
         <label for="scenePreviewSelect">ทดสอบดูภาพประกอบ (1.jpeg - 6.jpeg)</label>
         <select id="scenePreviewSelect">
           <option value="./1.jpeg">ฉากปก / 1.jpeg</option>
@@ -397,8 +524,58 @@
   <script>
     const RESEARCHER_PIN = "1990";
     const LOCKBOX_CODE = "2341";
-    const TIME_LIMIT_SEC = 60;
     const STORAGE_GAS_KEY = "pm25_gas_url_v1";
+    const STORAGE_MODE_KEY = "pm25_mode_v1";
+    // เวลาต่อฉาก: โหมดเข้มข้นใช้ progressive time pressure
+    const TIME_PRESSURE = [60, 50, 40, 30];
+    const TIME_STANDARD = [60, 60, 60, 60];
+
+    // ค่าฝุ่นที่แสดงบนภาพ (ไมโครกรัมต่อลูกบาศก์เมตร) เพิ่มขึ้นระหว่างฉาก; null = ยังไม่ได้ตรวจสอบ
+    const PM_PATH = [
+      { from: null, to: null, haze: 0.45 },
+      { from: 52, to: 74, haze: 0.6 },
+      { from: 78, to: 118, haze: 0.75 },
+      { from: 150, to: 182, haze: 0.95 }
+    ];
+
+    // ข้อความไลน์และเสียงรบกวนต่อฉาก (at = วินาทีหลังเริ่มฉาก)
+    const DISTRACTORS = [
+      [
+        { at: 9, kind: "line", from: "กลุ่มผู้ปกครองห้องดาวเรือง", text: "แม่น้องมิว: วันนี้ครูให้เอาชุดพละมาด้วยนะคะ อย่าลืม!" },
+        { at: 22, kind: "cry", text: "ลูกร้องไห้งอแง ไม่ยอมใส่รองเท้า" }
+      ],
+      [
+        { at: 7, kind: "cry", text: "ลูกไอและร้องไห้ บอกว่าแสบตา" },
+        { at: 18, kind: "line", from: "หัวหน้างาน", text: "พรุ่งนี้ประชุม 8 โมงนะ ส่งรายงานภายในคืนนี้ด้วย" }
+      ],
+      [
+        { at: 5, kind: "line", from: "กลุ่มผู้ปกครองห้องดาวเรือง", text: "แม่น้องโฟม: ซื้อมาแล้วค่ะ 3 กระปุก ใครจะเอาฝากได้นะคะ 💊💊" },
+        { at: 14, kind: "line", from: "กลุ่มผู้ปกครองห้องดาวเรือง", text: "พ่อน้องภูมิ: แชร์ต่อแล้วครับ ดีมาก ๆ 👍" },
+        { at: 22, kind: "cry", text: "ลูกไอแล้วร้องไห้ เรียกหาคุณ" }
+      ],
+      [
+        { at: 4, kind: "cry", text: "ลูกร้องไห้เสียงดัง จะออกไปเล่นข้างนอก!" },
+        { at: 12, kind: "line", from: "ยาย", text: "พาหลานมาเล่นที่บ้านยายไหม ที่นี่ลานกว้าง 🌳" },
+        { at: 20, kind: "cry", text: "ลูกวิ่งไปดึงประตูหน้าบ้าน" }
+      ]
+    ];
+
+    // ผลลัพธ์เมื่อหมดเวลา
+    const TIMEOUT_CONSEQUENCE = [
+      { text: "ลูกของคุณยังสัมผัสฝุ่นอยู่ เพราะคุณยังไม่ได้ตัดสินใจ", detail: "ระหว่างที่คุณลังเล ลูกยืนรอหน้าบ้านท่ามกลางหมอกควัน โดยยังไม่มีใครตรวจสอบค่าฝุ่น" },
+      { text: "ลูกของคุณยังสัมผัสฝุ่นอยู่ เพราะคุณยังไม่ได้ตัดสินใจ", detail: "ลูกยังไอ มีน้ำมูก และขยี้ตาต่อไป ฝุ่นยังเกาะอยู่บนใบหน้าและในโพรงจมูก" },
+      { text: "ข้อมูลเท็จแพร่ต่อไป เพราะคุณยังไม่ได้ตัดสินใจ", detail: "ระหว่างนั้น ข้อความเรื่องวิตามินซีถูกแชร์ต่ออีก 12 ครั้ง ผู้ปกครองหลายคนเริ่มซื้อให้ลูกกิน" },
+      { text: "ลูกของคุณยังสัมผัสฝุ่นอยู่ เพราะคุณยังไม่ได้ตัดสินใจ", detail: "ลูกเปิดประตูวิ่งออกไปเล่นหน้าบ้าน ขณะที่ค่าฝุ่นอยู่ในระดับสีแดง" }
+    ];
+
+    // สถานการณ์ต่อเนื่อง (branching): ถ้าฉากก่อนหน้าตอบไม่ถูกหรือหมดเวลา ฉากถัดไปจะรุนแรงขึ้น
+    // เปลี่ยนเฉพาะเนื้อเรื่อง/ความรุนแรง คำตอบที่ถูกยังเหมือนเดิม จึงคงรหัสกล่องล็อก 2341
+    const BRANCH_NOTES = [
+      null,
+      "ผลจากเช้าวันนั้น: ลูกออกไปเจอหมอกควันโดยที่คุณไม่ได้ตรวจสอบค่าฝุ่นก่อน ช่วงนี้ลูกจึงเริ่มมีอาการบ่อยขึ้น",
+      "ผลจากการตัดสินใจครั้งก่อน: ลูกยังสัมผัสฝุ่นต่อเนื่อง ตอนนี้ไอถี่ขึ้น หายใจเร็ว นอนไม่ค่อยหลับ คุณกังวลมากและกำลังหาข้อมูลว่าจะช่วยลูกได้อย่างไร",
+      "ผลจากการตัดสินใจครั้งก่อน: ลูกยังไอเป็นระยะ และคุณยังไม่ได้ข้อมูลที่ถูกต้องในการป้องกัน วันนี้ลูกเหนื่อยง่ายกว่าปกติ"
+    ];
     const STORAGE_LOGS_KEY = "pm25_logs_v1";
 
     const SCENES = [
@@ -484,11 +661,24 @@
       participantCode: "",
       sceneIdx: 0,
       answers: [],
-      remainingSec: TIME_LIMIT_SEC,
+      timeouts: [],
+      sceneTimes: [],
+      branched: [],
+      exposure: 0,
+      remainingSec: 60,
+      sceneLimit: 60,
+      sceneStartMs: 0,
       timerId: null,
+      distractorTimers: [],
       soundOn: true,
       startTimeMs: 0
     };
+
+    function getMode() {
+      return localStorage.getItem(STORAGE_MODE_KEY) || "pressure";
+    }
+    function isPressure() { return getMode() === "pressure"; }
+    function sceneLimitFor(i) { return (isPressure() ? TIME_PRESSURE : TIME_STANDARD)[i]; }
 
     const $ = (id) => document.getElementById(id);
 
@@ -498,31 +688,213 @@
       img.onerror = () => { img.src = "./1.jpeg"; };
     }
 
+    // ---------- เสียง (สังเคราะห์ด้วย Web Audio ไม่ต้องโหลดไฟล์) ----------
+    let audioCtx = null;
+    let ambient = null;
+    function getCtx() {
+      if (!audioCtx) {
+        try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (_) { return null; }
+      }
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      return audioCtx;
+    }
+
     function playBeep(freq = 660) {
       if (!state.soundOn) return;
-      try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const ctx = getCtx();
+      if (!ctx) return;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.frequency.value = freq;
+      gain.gain.value = 0.04;
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.12);
+    }
+
+    // เสียงเด็กร้องไห้ (สังเคราะห์: เสียงสูงขึ้นลงเป็นช่วง ๆ)
+    function playCry() {
+      if (!state.soundOn) return;
+      const ctx = getCtx();
+      if (!ctx) return;
+      const t0 = ctx.currentTime;
+      for (let k = 0; k < 3; k++) {
+        const st = t0 + k * 0.85;
+        const osc = ctx.createOscillator();
+        const vib = ctx.createOscillator();
+        const vibGain = ctx.createGain();
+        const filt = ctx.createBiquadFilter();
+        const gain = ctx.createGain();
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(520, st);
+        osc.frequency.linearRampToValueAtTime(760, st + 0.25);
+        osc.frequency.linearRampToValueAtTime(430, st + 0.7);
+        vib.frequency.value = 7;
+        vibGain.gain.value = 18;
+        vib.connect(vibGain);
+        vibGain.connect(osc.frequency);
+        filt.type = "bandpass";
+        filt.frequency.value = 1400;
+        filt.Q.value = 1.2;
+        gain.gain.setValueAtTime(0.0001, st);
+        gain.gain.exponentialRampToValueAtTime(0.09, st + 0.08);
+        gain.gain.exponentialRampToValueAtTime(0.0001, st + 0.75);
+        osc.connect(filt); filt.connect(gain); gain.connect(ctx.destination);
+        osc.start(st); vib.start(st);
+        osc.stop(st + 0.78); vib.stop(st + 0.78);
+      }
+    }
+
+    // เสียงแจ้งเตือนไลน์
+    function playChime() {
+      if (!state.soundOn) return;
+      const ctx = getCtx();
+      if (!ctx) return;
+      [1046, 1318].forEach((f, i) => {
+        const st = ctx.currentTime + i * 0.12;
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
-        osc.frequency.value = freq;
-        gain.gain.value = 0.04;
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + 0.12);
-      } catch (_) {}
+        osc.type = "sine";
+        osc.frequency.value = f;
+        gain.gain.setValueAtTime(0.0001, st);
+        gain.gain.exponentialRampToValueAtTime(0.08, st + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, st + 0.3);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(st); osc.stop(st + 0.32);
+      });
+    }
+
+    // เสียงบรรยากาศ: ลมอื้ออึงและเสียงเมืองที่ถูกกดทับด้วยหมอกควัน
+    function startAmbient() {
+      if (!state.soundOn || ambient) return;
+      const ctx = getCtx();
+      if (!ctx) return;
+      const len = ctx.sampleRate * 3;
+      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      let last = 0;
+      for (let i = 0; i < len; i++) {
+        const white = Math.random() * 2 - 1;
+        last = (last + 0.02 * white) / 1.02;
+        data[i] = last * 3.5;
+      }
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      src.loop = true;
+      const filt = ctx.createBiquadFilter();
+      filt.type = "lowpass";
+      filt.frequency.value = 500;
+      const gain = ctx.createGain();
+      gain.gain.value = 0.0001;
+      src.connect(filt); filt.connect(gain); gain.connect(ctx.destination);
+      src.start();
+      gain.gain.exponentialRampToValueAtTime(0.12, ctx.currentTime + 1.5);
+      ambient = { src, gain };
+    }
+    function setAmbientLevel(level) {
+      if (!ambient || !audioCtx) return;
+      ambient.gain.gain.linearRampToValueAtTime(0.06 + level * 0.14, audioCtx.currentTime + 1);
+    }
+    function stopAmbient() {
+      if (!ambient) return;
+      try { ambient.src.stop(); } catch (_) {}
+      ambient = null;
+    }
+
+    // ---------- บรรยากาศหมอกควันและค่าฝุ่น ----------
+    function pmColor(v) {
+      if (v <= 15) return { c: "#3b82f6", label: "ดีมาก" };
+      if (v <= 25) return { c: "#22c55e", label: "ดี" };
+      if (v <= 37.5) return { c: "#eab308", label: "ปานกลาง" };
+      if (v <= 75) return { c: "#f97316", label: "เริ่มมีผลกระทบต่อสุขภาพ" };
+      return { c: "#ef4444", label: "มีผลกระทบต่อสุขภาพ" };
+    }
+
+    function setHaze(level) {
+      $("haze1").style.opacity = level;
+      $("haze2").style.opacity = level * 0.8;
+      $("hazeTint").style.background = `rgba(120, 95, 60, ${0.08 + level * 0.25})`;
+      setAmbientLevel(level);
+    }
+    function clearHaze() {
+      $("haze1").style.opacity = 0;
+      $("haze2").style.opacity = 0;
+      $("hazeTint").style.background = "rgba(120, 95, 60, 0)";
+      $("pmGauge").classList.add("hidden");
+    }
+
+    function updateGauge() {
+      const p = PM_PATH[state.sceneIdx];
+      const g = $("pmGauge");
+      g.classList.remove("hidden");
+      if (p.from === null) {
+        g.innerHTML = `ค่าฝุ่น PM 2.5 ตอนนี้<div class="val">?</div>ยังไม่ได้ตรวจสอบ`;
+        return;
+      }
+      const elapsed = state.sceneLimit - state.remainingSec;
+      const frac = Math.min(1, elapsed / state.sceneLimit);
+      const v = (p.from + (p.to - p.from) * frac).toFixed(1);
+      const col = pmColor(Number(v));
+      g.innerHTML = `ค่าฝุ่น PM 2.5 (มคก./ลบ.ม.)<div class="val">${v}</div><span class="dot" style="background:${col.c}"></span>${col.label}`;
+      setHaze(Math.min(1, p.haze + frac * 0.12));
+    }
+
+    function updateExposure() {
+      const pct = Math.min(100, Math.round(state.exposure));
+      $("exposureText").textContent = `${pct}%`;
+      $("exposureBar").style.width = `${pct}%`;
+    }
+
+    // ---------- ตัวรบกวน ----------
+    function clearDistractors() {
+      state.distractorTimers.forEach((t) => clearTimeout(t));
+      state.distractorTimers = [];
+      $("toastArea").innerHTML = "";
+    }
+
+    function showToast(d) {
+      const area = $("toastArea");
+      const el = document.createElement("div");
+      const isCry = d.kind === "cry";
+      el.className = "line-toast" + (isCry ? " cry-toast" : "");
+      el.innerHTML = `<div class="hd"><span>${isCry ? "👶 ลูกของคุณ" : "LINE"}</span><button type="button" aria-label="ปิด">×</button></div>
+        <div class="bd">${isCry ? "" : `<div class="from"></div>`}<div class="msg"></div></div>`;
+      if (!isCry) el.querySelector(".from").textContent = d.from;
+      el.querySelector(".msg").textContent = d.text;
+      el.querySelector("button").addEventListener("click", () => el.remove());
+      area.appendChild(el);
+      if (isCry) {
+        playCry();
+        const card = document.querySelector(".card");
+        card.classList.remove("shake");
+        void card.offsetWidth;
+        card.classList.add("shake");
+      } else {
+        playChime();
+      }
+      state.distractorTimers.push(setTimeout(() => el.remove(), 6000));
+    }
+
+    function scheduleDistractors() {
+      clearDistractors();
+      if (!isPressure()) return;
+      (DISTRACTORS[state.sceneIdx] || []).forEach((d) => {
+        if (d.at >= state.sceneLimit - 2) return;
+        state.distractorTimers.push(setTimeout(() => showToast(d), d.at * 1000));
+      });
     }
 
     function updateTimerVisual() {
       const sec = Math.max(0, state.remainingSec);
-      const pct = (sec / TIME_LIMIT_SEC) * 100;
+      const pct = (sec / state.sceneLimit) * 100;
       $("timerText").textContent = `เวลา ${sec} วินาที`;
       const bar = $("timerBar");
       bar.style.width = `${pct}%`;
       bar.classList.remove("warn", "danger");
-      if (sec <= 15) {
+      if (sec <= Math.ceil(state.sceneLimit * 0.25)) {
         bar.classList.add("danger");
-      } else if (sec <= 30) {
+      } else if (sec <= Math.ceil(state.sceneLimit * 0.5)) {
         bar.classList.add("warn");
       }
     }
@@ -536,29 +908,60 @@
 
     function startTimer() {
       stopTimer();
-      state.remainingSec = TIME_LIMIT_SEC;
+      state.sceneLimit = sceneLimitFor(state.sceneIdx);
+      state.remainingSec = state.sceneLimit;
+      state.sceneStartMs = Date.now();
       updateTimerVisual();
+      updateGauge();
+      scheduleDistractors();
       state.timerId = setInterval(() => {
         state.remainingSec -= 1;
+        // ลูกสัมผัสฝุ่นสะสมเพิ่มขึ้นทุกวินาทีที่ยังไม่ได้ตัดสินใจ (เพิ่มเร็วขึ้นเมื่อฝุ่นหนาขึ้น)
+        state.exposure += 0.25 + state.sceneIdx * 0.15;
         updateTimerVisual();
-        if (state.remainingSec <= 15 && state.remainingSec > 0) {
+        updateGauge();
+        updateExposure();
+        if (state.remainingSec <= 10 && state.remainingSec > 0) {
           playBeep(880);
         }
         if (state.remainingSec <= 0) {
           stopTimer();
-          handleNextScene(true);
+          handleTimeout();
         }
       }, 1000);
     }
 
-    function renderScene() {
-      const sc = SCENES[state.sceneIdx];
-      setSceneImage(sc.img);
-      $("sceneCounter").textContent = `ฉากที่ ${state.sceneIdx + 1} / ${SCENES.length}`;
-      $("skillTag").textContent = sc.skill;
-      $("sceneTitle").textContent = sc.title;
-      $("sceneDesc").textContent = sc.desc;
+    function handleTimeout() {
+      clearDistractors();
+      state.timeouts[state.sceneIdx] = true;
+      if (state.answers[state.sceneIdx] !== undefined) {
+        // เลือกคำตอบไว้แล้วแต่ยังไม่กดยืนยัน: ใช้คำตอบที่เลือก
+        state.timeouts[state.sceneIdx] = false;
+        handleNextScene(true);
+        return;
+      }
+      if (!isPressure()) {
+        handleNextScene(true);
+        return;
+      }
+      state.exposure += 12;
+      updateExposure();
+      playCry();
+      const c = TIMEOUT_CONSEQUENCE[state.sceneIdx];
+      $("consequenceText").textContent = c.text;
+      $("consequenceDetail").textContent = c.detail;
+      $("consequenceNextBtn").textContent = state.sceneIdx === SCENES.length - 1 ? "รับทราบ ไปไขกล่องล็อก" : "รับทราบ ไปสถานการณ์ถัดไป";
+      $("consequenceModal").classList.remove("hidden");
+    }
 
+    // ฉากก่อนหน้าตอบไม่ถูกหรือหมดเวลา -> ฉากนี้รุนแรงขึ้น
+    function shouldBranch(i) {
+      if (!isPressure() || i === 0) return false;
+      return state.answers[i - 1] !== SCENES[i - 1].correctIndex;
+    }
+
+    function renderChoices() {
+      const sc = SCENES[state.sceneIdx];
       const box = $("choicesBox");
       box.innerHTML = "";
       sc.choices.forEach((text, idx) => {
@@ -568,22 +971,45 @@
         btn.textContent = text;
         btn.addEventListener("click", () => {
           state.answers[state.sceneIdx] = idx;
+          $("nextMsg").textContent = "";
           playBeep(740);
-          renderScene();
+          renderChoices();
         });
         box.appendChild(btn);
       });
+    }
 
+    function renderScene() {
+      const sc = SCENES[state.sceneIdx];
+      setSceneImage(sc.img);
+      $("sceneCounter").textContent = `ฉากที่ ${state.sceneIdx + 1} / ${SCENES.length}`;
+      $("skillTag").textContent = sc.skill;
+      $("sceneTitle").textContent = sc.title;
+      $("sceneDesc").textContent = sc.desc;
+      $("nextMsg").textContent = "";
+      const br = shouldBranch(state.sceneIdx);
+      state.branched[state.sceneIdx] = br;
+      if (br) {
+        $("branchNote").textContent = BRANCH_NOTES[state.sceneIdx];
+        $("branchNote").classList.remove("hidden");
+      } else {
+        $("branchNote").classList.add("hidden");
+      }
+      $("exposureWrap").classList.toggle("hidden", !isPressure());
+      renderChoices();
       $("nextBtn").textContent = state.sceneIdx === SCENES.length - 1 ? "ส่งคำตอบและไขกล่องล็อก" : "ถัดไป";
       startTimer();
     }
-
     function handleNextScene(isTimeout = false) {
       if (!isTimeout && state.answers[state.sceneIdx] === undefined) {
-        alert("กรุณาเลือกคำตอบก่อนไปฉากถัดไปครับ");
+        $("nextMsg").textContent = "กรุณาเลือกคำตอบก่อนไปฉากถัดไป";
         return;
       }
       stopTimer();
+      clearDistractors();
+      state.sceneTimes[state.sceneIdx] = state.timeouts[state.sceneIdx]
+        ? state.sceneLimit
+        : Math.min(state.sceneLimit, Math.round((Date.now() - state.sceneStartMs) / 1000));
       if (state.sceneIdx < SCENES.length - 1) {
         state.sceneIdx += 1;
         renderScene();
@@ -607,22 +1033,46 @@
         const isCorrect = state.answers[i] === sc.correctIndex;
         const card = document.createElement("div");
         card.className = "review-card";
+        const status = state.timeouts[i] ? "หมดเวลา ไม่ได้ตัดสินใจ" : (isCorrect ? "ตอบถูกต้อง" : "ยังไม่ถูกต้อง");
         card.innerHTML = `
-          <h4>${sc.title} — <span class="${isCorrect ? "ok-text" : "bad-text"}">${isCorrect ? "ตอบถูกต้อง" : "ยังไม่ถูกต้อง"}</span></h4>
+          <h4>${sc.title} — <span class="${isCorrect ? "ok-text" : "bad-text"}">${status}</span></h4>
           <ul>${sc.explanations.map((ex) => `<li>${ex}</li>`).join("")}</ul>
         `;
         list.appendChild(card);
       });
     }
 
+    function renderPathSummary() {
+      const box = $("pathSummary");
+      if (!isPressure()) { box.classList.add("hidden"); return; }
+      box.classList.remove("hidden");
+      const items = SCENES.map((sc, i) => {
+        const t = state.timeouts[i];
+        const ok = state.answers[i] === sc.correctIndex;
+        const next = i < SCENES.length - 1 && state.branched[i + 1];
+        let line = `<li><strong>ฉากที่ ${i + 1}</strong>: ${t ? "หมดเวลา ลูกยังสัมผัสฝุ่นต่อ" : ok ? "ตัดสินใจเหมาะสม" : "ตัดสินใจยังไม่เหมาะสม"}`;
+        if (next) line += " → ทำให้สถานการณ์ในฉากถัดไปรุนแรงขึ้น";
+        if (state.sceneTimes[i] !== undefined) line += ` (ใช้เวลา ${state.sceneTimes[i]} วินาที)`;
+        return line + "</li>";
+      });
+      box.innerHTML = `<strong>เส้นทางการตัดสินใจของคุณ</strong><ol>${items.join("")}</ol>
+        <div style="font-size:14px;">ในชีวิตจริง การตัดสินใจที่ล่าช้าหรือไม่เหมาะสมในแต่ละขั้น ส่งผลต่อเนื่องไปยังสุขภาพของเด็กในวันถัดไป</div>`;
+    }
+
     function showResult() {
+      clearDistractors();
+      clearHaze();
+      stopAmbient();
       setSceneImage("./6.jpeg");
       $("gameScreen").classList.add("hidden");
       $("resultScreen").classList.remove("hidden");
       $("reviewSection").classList.add("hidden");
       const score = calcScore();
       const totalSec = Math.max(1, Math.round((Date.now() - state.startTimeMs) / 1000));
-      $("summaryText").textContent = `ผู้เข้าร่วม ${state.participantCode} ตอบถูก ${score} / ${SCENES.length} ข้อ ใช้เวลา ${totalSec} วินาที`;
+      const nTimeout = state.timeouts.filter(Boolean).length;
+      $("summaryText").textContent = `ผู้เข้าร่วม ${state.participantCode} ตอบถูก ${score} / ${SCENES.length} ข้อ ใช้เวลา ${totalSec} วินาที` +
+        (isPressure() ? ` | หมดเวลา ${nTimeout} ฉาก | ลูกสัมผัสฝุ่นสะสม ${Math.min(100, Math.round(state.exposure))}%` : "");
+      renderPathSummary();
       renderReview();
     }
 
@@ -641,7 +1091,12 @@
         participant_code: state.participantCode,
         total_score: totalScore,
         total_time_sec: totalTimeSec,
-        answers: state.answers.map((a) => (a === undefined ? -1 : a + 1))
+        answers: state.answers.map((a) => (a === undefined ? -1 : a + 1)),
+        mode: getMode(),
+        timeouts: SCENES.map((_, i) => (state.timeouts[i] ? 1 : 0)),
+        scene_time_sec: SCENES.map((_, i) => state.sceneTimes[i] ?? -1),
+        branched: SCENES.map((_, i) => (state.branched[i] ? 1 : 0)),
+        exposure_pct: Math.min(100, Math.round(state.exposure))
       };
       saveLocalLog(payload);
 
@@ -667,6 +1122,8 @@
     $("soundToggleBtn").addEventListener("click", () => {
       state.soundOn = !state.soundOn;
       $("soundToggleBtn").textContent = state.soundOn ? "เสียง: เปิด" : "เสียง: ปิด";
+      if (!state.soundOn) stopAmbient();
+      else if (!$("gameScreen").classList.contains("hidden")) startAmbient();
     });
 
     $("startBtn").addEventListener("click", () => {
@@ -678,7 +1135,14 @@
       state.participantCode = code;
       state.sceneIdx = 0;
       state.answers = [];
+      state.timeouts = [];
+      state.sceneTimes = [];
+      state.branched = [];
+      state.exposure = 0;
+      updateExposure();
       state.startTimeMs = Date.now();
+      getCtx();
+      startAmbient();
       $("introMsg").textContent = "";
       $("introScreen").classList.add("hidden");
       $("resultScreen").classList.add("hidden");
@@ -687,6 +1151,11 @@
     });
 
     $("nextBtn").addEventListener("click", () => handleNextScene(false));
+
+    $("consequenceNextBtn").addEventListener("click", () => {
+      $("consequenceModal").classList.add("hidden");
+      handleNextScene(true);
+    });
 
     $("unlockBtn").addEventListener("click", () => {
       const entered = ["d1", "d2", "d3", "d4"].map((id) => $(id).value.trim()).join("");
@@ -706,6 +1175,9 @@
 
     $("restartBtn").addEventListener("click", () => {
       stopTimer();
+      clearDistractors();
+      clearHaze();
+      stopAmbient();
       setSceneImage("./1.jpeg");
       $("resultScreen").classList.add("hidden");
       $("gameScreen").classList.add("hidden");
@@ -732,6 +1204,7 @@
     $("verifyPinBtn").addEventListener("click", () => {
       if ($("pinInput").value.trim() === RESEARCHER_PIN) {
         $("gasUrlInput").value = localStorage.getItem(STORAGE_GAS_KEY) || "";
+        $("modeSelect").value = getMode();
         $("pinStep").classList.add("hidden");
         $("panelStep").classList.remove("hidden");
       } else {
@@ -742,6 +1215,8 @@
     $("saveConfigBtn").addEventListener("click", () => {
       const url = $("gasUrlInput").value.trim();
       localStorage.setItem(STORAGE_GAS_KEY, url);
+      localStorage.setItem(STORAGE_MODE_KEY, $("modeSelect").value);
+      applyModeToRules();
       setSceneImage($("scenePreviewSelect").value);
       $("panelMsg").textContent = "บันทึกการตั้งค่าเรียบร้อยแล้ว";
     });
@@ -757,8 +1232,9 @@
         return;
       }
       const rows = [
-        ["timestamp", "participant_code", "total_score", "total_time_sec", "answers"].join(","),
-        ...logs.map((r) => [r.timestamp, r.participant_code, r.total_score, r.total_time_sec, `"${(r.answers || []).join("-")}"`].join(","))
+        ["timestamp", "participant_code", "total_score", "total_time_sec", "answers", "mode", "timeouts", "scene_time_sec", "branched", "exposure_pct"].join(","),
+        ...logs.map((r) => [r.timestamp, r.participant_code, r.total_score, r.total_time_sec, `"${(r.answers || []).join("-")}"`,
+          r.mode || "", `"${(r.timeouts || []).join("-")}"`, `"${(r.scene_time_sec || []).join("-")}"`, `"${(r.branched || []).join("-")}"`, r.exposure_pct ?? ""].join(","))
       ];
       const blob = new Blob([rows.join("\n")], { type: "text/csv;charset=utf-8;" });
       const a = document.createElement("a");
@@ -766,6 +1242,16 @@
       a.download = "pm25_lockbox_results.csv";
       a.click();
     });
+
+    function applyModeToRules() {
+      const p = isPressure();
+      $("ruleTimeLine").innerHTML = p
+        ? "มีสถานการณ์จำลอง <strong>4 ฉาก</strong> เวลาจะ<strong>ลดลงทุกฉาก</strong> (60 → 50 → 40 → 30 วินาที) เหมือนสถานการณ์ฝุ่นที่เร่งด่วนขึ้นเรื่อย ๆ"
+        : "มีสถานการณ์จำลอง <strong>4 ฉาก</strong> จับเวลาฉากละ <strong>60 วินาที (1 นาที)</strong>";
+      $("ruleDistractLine").classList.toggle("hidden", !p);
+      $("ruleDistractLine").nextElementSibling.classList.toggle("hidden", !p);
+    }
+    applyModeToRules();
   </script>
 </body>
 </html>
